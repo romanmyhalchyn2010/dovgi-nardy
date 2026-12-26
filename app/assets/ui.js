@@ -24,31 +24,31 @@ const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.ran
 const X0=36,CW=69,BAR=34,TR=X0+12*CW+BAR,TOP=38,BOT=862,R=32;
 const colX=p=>{const i=p>12?p-13:12-p;return X0+i*CW+CW/2+(i>5?BAR:0);};
 const cy=(p,i,n)=>{const s=Math.min(62,290/Math.max(1,n-1));return p>12?TOP+R+2+i*s:BOT-R-2-i*s;};
-function ck(x,y,mine,ex){return `<circle cx="${x+2}" cy="${y+5}" r="${R}" fill="#1a0c08" opacity=".4"/><circle class="ck" cx="${x}" cy="${y}" r="${R-1}" fill="url(#${mine?'ck-me':'ck-op'})" stroke="${mine?'#7d6236':'#3f0812'}" stroke-width="2.5" ${ex||''}/><circle cx="${x}" cy="${y}" r="21" fill="none" stroke="${mine?'#b99a60':'#6d0f22'}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="7" fill="${mine?'#2c8c86':'#f0d9a8'}"/>`;}
-function boardSvg(me,op,o){o=o||{};let h=`<rect width="1000" height="900" fill="url(#wood)"/><rect x="${X0+6*CW}" y="${TOP}" width="${BAR}" height="${BOT-TOP}" fill="url(#inlay)"/><rect x="${X0}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#331a12"/><rect x="${X0+6*CW+BAR}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#331a12"/>`;
+function ck(x,y,mine,ex){return `<circle class="ck" cx="${x}" cy="${y}" r="${R-2}" fill="${mine?'#fbfaf3':'#7c2f3c'}" stroke="${mine?'#8b9e82':'#cfe0c4'}" stroke-width="2" ${ex||''}/>`;}
+function boardSvg(me,op,o){o=o||{};let h=`<rect width="1000" height="900" fill="#cfe0c4"/><rect x="${X0}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#c5d8b9"/><rect x="${X0+6*CW+BAR}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#c5d8b9"/>`;
   const hl=new Set(o.hl||[]);
-  for(let p=1;p<=24;p++){const x=colX(p),t=p>12;h+=`<path class="pt ${t?'up':'dn'}" style="--i:${t?p-13:12-p}" d="M${x-CW/2+3} ${t?TOP:BOT}h${CW-6}L${x} ${t?TOP+320:BOT-320}Z" fill="${hl.has(p)?'#ffce3a':p%2?'#c07a45':'#2c8c86'}"/><text x="${x}" y="${t?28:891}" text-anchor="middle" font-size="27" font-weight="600" fill="#f3ddb0">${p}</text>`;}
-  h+=`<rect x="${TR+10}" y="${TOP}" width="${1000-TR-22}" height="380" rx="8" fill="#26120c"/><rect x="${TR+10}" y="${BOT-380}" width="${1000-TR-22}" height="380" rx="8" fill="${o.dest&&o.dest.has(0)?'#ffce3a':'#26120c'}"/>`;
-  const tx=TR+10+(1000-TR-22)/2;for(let i=0;i<op[0];i++)h+=`<rect x="${tx-28}" y="${TOP+6+i*24}" width="56" height="20" rx="4" fill="#b8263f"/>`;for(let i=0;i<me[0];i++)h+=`<rect x="${tx-28}" y="${BOT-26-i*24}" width="56" height="20" rx="4" fill="#f3e3c0"/>`;
+  for(let p=1;p<=24;p++){const x=colX(p),t=p>12;h+=`<path class="pt ${t?'up':'dn'}" style="--i:${t?p-13:12-p}" d="M${x-CW/2+3} ${t?TOP:BOT}h${CW-6}L${x} ${t?TOP+320:BOT-320}Z" fill="${hl.has(p)?'#7fb5a8':'#b3caa6'}"/><text x="${x}" y="${t?28:891}" text-anchor="middle" font-size="25" fill="#5a6650">${p}</text>`;}
+  h+=`<rect x="${TR+10}" y="${TOP}" width="${1000-TR-22}" height="380" rx="8" fill="#c5d8b9"/><rect x="${TR+10}" y="${BOT-380}" width="${1000-TR-22}" height="380" rx="8" fill="${o.dest&&o.dest.has(0)?'#7fb5a8':'#c5d8b9'}"/>`;
+  const tx=TR+10+(1000-TR-22)/2;for(let i=0;i<op[0];i++)h+=`<rect x="${tx-28}" y="${TOP+6+i*24}" width="56" height="20" rx="4" fill="#7c2f3c"/>`;for(let i=0;i<me[0];i++)h+=`<rect x="${tx-28}" y="${BOT-26-i*24}" width="56" height="20" rx="4" fill="#fbfaf3" stroke="#8b9e82" stroke-width="2"/>`;
   for(let k=0;k<2;k++){const a=k?op:me;for(let q=1;q<=24;q++){const n=a[q];if(!n)continue;const p=k?E.OP(q):q,x=colX(p);
-    for(let i=0;i<n;i++)h+=ck(x,cy(p,i,n),!k,!k&&i===n-1&&o.sel===q?'style="stroke:#ffce3a;stroke-width:11"':!k&&i===n-1&&o.can&&o.can.has(q)?'style="stroke:#ffce3a;stroke-width:6"':'');
-    if(n>5)h+=`<text x="${x}" y="${cy(p,n-1,n)+10}" text-anchor="middle" font-size="30" font-weight="800" fill="${k?'#fff':'#2a1712'}" stroke="${k?'#8a162c':'#f3e3c0'}" stroke-width="9" paint-order="stroke">${n}</text>`;}}
-  if(o.dest)for(const p of o.dest.keys())if(p>0){const n=me[p],y=p>12?Math.min(cy(p,n,n+1),TOP+350):Math.max(cy(p,n,n+1),BOT-350);h+=`<circle cx="${colX(p)}" cy="${y}" r="24" fill="#ffce3a" stroke="#2a1712" stroke-width="5"/>`;}
+    for(let i=0;i<n;i++)h+=ck(x,cy(p,i,n),!k,!k&&i===n-1&&o.sel===q?'style="stroke:#17766f;stroke-width:10"':!k&&i===n-1&&o.can&&o.can.has(q)?'style="stroke:#17766f;stroke-width:4"':'');
+    if(n>5)h+=`<text x="${x}" y="${cy(p,n-1,n)+10}" text-anchor="middle" font-size="30" font-weight="700" fill="${k?'#fff':'#2a1712'}">${n}</text>`;}}
+  if(o.dest)for(const p of o.dest.keys())if(p>0){const n=me[p],y=p>12?Math.min(cy(p,n,n+1),TOP+350):Math.max(cy(p,n,n+1),BOT-350);h+=`<circle cx="${colX(p)}" cy="${y}" r="15" fill="#17766f"/>`;}
   if(o.arrows){const cnt={};for(const m of o.arrows){const f=m.p,t=m.p-m.d,mine=m.mine!==false,F=mine?f:E.OP(f),x1=colX(F),k=f+'-'+t;cnt[k]=(cnt[k]||0)+1;const y1=F>12?TOP+120:BOT-120;let x2,y2;
       if(t>0){const T=mine?t:E.OP(t);x2=colX(T);y2=T>12?TOP+170:BOT-170;}else{x2=tx;y2=mine?BOT-190:TOP+190;}
-      const c=o.color||'#ffce3a',dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-      if(cnt[k]===1)h+=`<path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="#2a1712" stroke-width="18" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M${x2} ${y2}L${x2-ux*42-uy*25} ${y2-uy*42+ux*25}L${x2-ux*42+uy*25} ${y2-uy*42-ux*25}Z" fill="${c}" stroke="#2a1712" stroke-width="4"/>`;
-      else h+=`<circle cx="${x1}" cy="${y1}" r="23" fill="${c}" stroke="#2a1712" stroke-width="4"/><text x="${x1}" y="${y1+10}" text-anchor="middle" font-size="28" font-weight="700" fill="#2a1712">×${cnt[k]}</text>`;}}
+      const c=o.color||'#17766f',dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      if(cnt[k]===1)h+=`<path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="#eef5e8" stroke-width="13" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M${x2} ${y2}L${x2-ux*42-uy*25} ${y2-uy*42+ux*25}L${x2-ux*42+uy*25} ${y2-uy*42-ux*25}Z" fill="${c}" stroke="#eef5e8" stroke-width="4"/>`;
+      else h+=`<circle cx="${x1}" cy="${y1}" r="23" fill="${c}" stroke="#eef5e8" stroke-width="4"/><text x="${x1}" y="${y1+10}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">×${cnt[k]}</text>`;}}
   if(o.dice)h+=diceSvg(o.dice,o.left,o.mineDice);
   return h;}
 function diceSvg(d,left,mine){const dbl=d[0]===d[1],list=dbl?[d[0],d[0],d[0],d[0]]:d,l=(left||list).slice();let h='';const sz=64,gap=12,w=list.length*sz+(list.length-1)*gap;
   const cx=mine?X0+9*CW+BAR:X0+3*CW;let x=cx-w/2;const P={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[0,2],[2,0],[2,2]],5:[[0,0],[0,2],[1,1],[2,0],[2,2]],6:[[0,0],[0,1],[0,2],[2,0],[2,1],[2,2]]};
-  for(const v of list){const i=l.indexOf(v),on=i>=0;if(on)l.splice(i,1);h+=`<g opacity="${on?1:.35}"><rect x="${x}" y="${450-sz/2}" width="${sz}" height="${sz}" rx="12" fill="${mine?'#fff6e2':'#b8263f'}" stroke="#3c2616" stroke-width="3"/>`;for(const [a,b] of P[v])h+=`<circle cx="${x+15+a*17}" cy="${450-sz/2+15+b*17}" r="6.5" fill="${mine?'#a01c34':'#fff6e2'}"/>`;h+='</g>';x+=sz+gap;}return h;}
+  for(const v of list){const i=l.indexOf(v),on=i>=0;if(on)l.splice(i,1);h+=`<g opacity="${on?1:.35}"><rect x="${x}" y="${450-sz/2}" width="${sz}" height="${sz}" rx="12" fill="${mine?'#fbfaf3':'#7c2f3c'}" stroke="#8b9e82" stroke-width="2"/>`;for(const [a,b] of P[v])h+=`<circle cx="${x+15+a*17}" cy="${450-sz/2+15+b*17}" r="6.5" fill="${mine?'#2a1712':'#fbfaf3'}"/>`;h+='</g>';x+=sz+gap;}return h;}
 /* ---------- screens ---------- */
 function top(t,on){back=on;return `<div class="top"><button data-a="back" aria-label="Назад">←</button><div class="t">${t}</div></div>`;}
 const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f;};
 app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back)back();});
-const wg=(v,i)=>`<i class="wg" style="--v:${Math.max(0,Math.min(1,v||0)).toFixed(3)};--c:var(--${i%2?'copper':'teal'})"></i>`;
+const wg=(v,i)=>`<i class="wg" style="--v:${Math.max(0,Math.min(1,v||0)).toFixed(3)};--c:var(--teal)"></i>`;
 let opened=false;
 function dayPuzzle(){const d=new Date(),n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY),k=TH[n%TH.length],L=BANK[k];return unpack(L[Math.floor(n/TH.length)%L.length],k);}
 function home(){run++;S=null;back=null;const g=load('game',null),q=g||dayPuzzle(),P=planNow(),rd=load('read',[]).length,first=!opened;opened=true;
@@ -145,7 +145,7 @@ function refresh(){const s=S;s.st=s.g.n?E.steps(s.me,s.op,s.left,s.base[24],s.g.
   s.dest=s.sel?dests(s.sel):null;draw({can,sel:s.sel,dest:s.dest,arrows:s.arrows});
   const only=s.g.list.length===1&&s.g.n>0;
   if(!s.g.n){say(`<p>Випало ${s.dice.join('-')}, але ходу немає. Усі потрібні пункти закриті.</p>`);return acts([['Далі',()=>finishMine(),1]]);}
-  if(!s.hist.length&&!s.hint)say((s.intro||'')+(only?`<p>Випало ${s.dice.join('-')}. Тут лише один можливий хід.</p>`:`<p>Випало ${s.dice.join('-')}. Обери шашку з жовтим обідком, потім жовту позначку.</p>`));
+  if(!s.hist.length&&!s.hint)say((s.intro||'')+(only?`<p>Випало ${s.dice.join('-')}. Тут лише один можливий хід.</p>`:`<p>Випало ${s.dice.join('-')}. Обери шашку із зеленим обідком, потім зелену крапку.</p>`));
   if(done)acts([['Скасувати',undo],['Готово',()=>finishMine(),1]]);
   else if(only&&!s.hist.length)acts([['Зіграти',async()=>{const id=run;s.phase='anim';acts([]);if(await animate(E.path(s.g.list[0]),true,id))finishMine();},1]]);
   else if(s.mode==='net')acts([['Скасувати',undo,0,!s.hist.length]]);
