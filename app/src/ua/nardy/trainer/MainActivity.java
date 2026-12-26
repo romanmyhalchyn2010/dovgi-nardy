@@ -8,7 +8,7 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     web = new WebView(this);
-    web.setBackgroundColor(0xFF13211F);
+    web.setBackgroundColor(0xFFCFE0C4);
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setDomStorageEnabled(true);

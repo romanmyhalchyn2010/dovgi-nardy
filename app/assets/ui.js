@@ -15,6 +15,7 @@ let done=new Set(load('solved',[])),plan=load('plan',{});
 function planNow(){if(plan.d!==today())plan={d:today(),rep:0,pz:0,g:0,full:false,str:plan.full&&plan.d===inDays(-1)?plan.str:0};const need=Math.min(3,plan.rep+dueErrs().length);const ok=plan.rep>=need&&plan.pz>=5&&plan.g>=1;if(ok&&!plan.full){plan.full=true;plan.str=(plan.str||0)+1;save('plan',plan);}return{need,ok};}
 function planAdd(k){planNow();plan[k]++;planNow();save('plan',plan);}
 let S=null,run=0,back=null;         // S: current session; run: cancels stale async work
+new MutationObserver(()=>app.classList.toggle('wide',!!app.querySelector('.game,.home'))).observe(app,{childList:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const die=()=>{const u=new Uint8Array(1);do crypto.getRandomValues(u);while(u[0]>=252);return 1+u[0]%6;};
 const start=()=>{const a=Array(25).fill(0);a[24]=15;return a;};
@@ -23,42 +24,47 @@ const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.ran
 const X0=36,CW=69,BAR=34,TR=X0+12*CW+BAR,TOP=38,BOT=862,R=32;
 const colX=p=>{const i=p>12?p-13:12-p;return X0+i*CW+CW/2+(i>5?BAR:0);};
 const cy=(p,i,n)=>{const s=Math.min(62,290/Math.max(1,n-1));return p>12?TOP+R+2+i*s:BOT-R-2-i*s;};
-function ck(x,y,mine,ex){return `<circle cx="${x}" cy="${y}" r="${R}" fill="${mine?'#f3e8cf':'#9c332d'}" stroke="${mine?'#8a7247':'#4a1512'}" stroke-width="3" ${ex||''}/><circle cx="${x}" cy="${y}" r="20" fill="none" stroke="${mine?'#cdb98c':'#c2635a'}" stroke-width="3"/>`;}
-function boardSvg(me,op,o){o=o||{};let h=`<rect width="1000" height="900" rx="14" fill="#5b3a22"/><rect x="${X0}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#d9b480"/><rect x="${X0+6*CW+BAR}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#d9b480"/>`;
+function ck(x,y,mine,ex){return `<circle cx="${x+2}" cy="${y+5}" r="${R}" fill="#1a0c08" opacity=".4"/><circle class="ck" cx="${x}" cy="${y}" r="${R-1}" fill="url(#${mine?'ck-me':'ck-op'})" stroke="${mine?'#7d6236':'#3f0812'}" stroke-width="2.5" ${ex||''}/><circle cx="${x}" cy="${y}" r="21" fill="none" stroke="${mine?'#b99a60':'#6d0f22'}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="7" fill="${mine?'#2c8c86':'#f0d9a8'}"/>`;}
+function boardSvg(me,op,o){o=o||{};let h=`<rect width="1000" height="900" fill="url(#wood)"/><rect x="${X0+6*CW}" y="${TOP}" width="${BAR}" height="${BOT-TOP}" fill="url(#inlay)"/><rect x="${X0}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#331a12"/><rect x="${X0+6*CW+BAR}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#331a12"/>`;
   const hl=new Set(o.hl||[]);
-  for(let p=1;p<=24;p++){const x=colX(p),t=p>12;h+=`<path d="M${x-CW/2+3} ${t?TOP:BOT}h${CW-6}L${x} ${t?TOP+320:BOT-320}Z" fill="${hl.has(p)?'#e8c14f':p%2?'#8d5a35':'#b98351'}"/><text x="${x}" y="${t?28:891}" text-anchor="middle" font-size="27" fill="#ecd6b4">${p}</text>`;}
-  h+=`<rect x="${TR+10}" y="${TOP}" width="${1000-TR-22}" height="380" rx="8" fill="#3c2616"/><rect x="${TR+10}" y="${BOT-380}" width="${1000-TR-22}" height="380" rx="8" fill="${o.dest&&o.dest.has(0)?'#e8c14f':'#3c2616'}"/>`;
-  const tx=TR+10+(1000-TR-22)/2;for(let i=0;i<op[0];i++)h+=`<rect x="${tx-28}" y="${TOP+6+i*24}" width="56" height="20" rx="4" fill="#9c332d"/>`;for(let i=0;i<me[0];i++)h+=`<rect x="${tx-28}" y="${BOT-26-i*24}" width="56" height="20" rx="4" fill="#f3e8cf"/>`;
+  for(let p=1;p<=24;p++){const x=colX(p),t=p>12;h+=`<path class="pt ${t?'up':'dn'}" style="--i:${t?p-13:12-p}" d="M${x-CW/2+3} ${t?TOP:BOT}h${CW-6}L${x} ${t?TOP+320:BOT-320}Z" fill="${hl.has(p)?'#ffce3a':p%2?'#c07a45':'#2c8c86'}"/><text x="${x}" y="${t?28:891}" text-anchor="middle" font-size="27" font-weight="600" fill="#f3ddb0">${p}</text>`;}
+  h+=`<rect x="${TR+10}" y="${TOP}" width="${1000-TR-22}" height="380" rx="8" fill="#26120c"/><rect x="${TR+10}" y="${BOT-380}" width="${1000-TR-22}" height="380" rx="8" fill="${o.dest&&o.dest.has(0)?'#ffce3a':'#26120c'}"/>`;
+  const tx=TR+10+(1000-TR-22)/2;for(let i=0;i<op[0];i++)h+=`<rect x="${tx-28}" y="${TOP+6+i*24}" width="56" height="20" rx="4" fill="#b8263f"/>`;for(let i=0;i<me[0];i++)h+=`<rect x="${tx-28}" y="${BOT-26-i*24}" width="56" height="20" rx="4" fill="#f3e3c0"/>`;
   for(let k=0;k<2;k++){const a=k?op:me;for(let q=1;q<=24;q++){const n=a[q];if(!n)continue;const p=k?E.OP(q):q,x=colX(p);
-    for(let i=0;i<n;i++)h+=ck(x,cy(p,i,n),!k,!k&&i===n-1&&o.sel===q?'style="stroke:#1f8f6a;stroke-width:9"':!k&&i===n-1&&o.can&&o.can.has(q)?'style="stroke:#2aa47b;stroke-width:6"':'');
-    if(n>5)h+=`<text x="${x}" y="${cy(p,n-1,n)+10}" text-anchor="middle" font-size="30" font-weight="700" fill="${k?'#fff':'#3b2c10'}">${n}</text>`;}}
-  if(o.dest)for(const p of o.dest.keys())if(p>0){const n=me[p],y=p>12?Math.min(cy(p,n,n+1),TOP+350):Math.max(cy(p,n,n+1),BOT-350);h+=`<circle cx="${colX(p)}" cy="${y}" r="24" fill="#1f8f6a" stroke="#eafff5" stroke-width="5"/>`;}
+    for(let i=0;i<n;i++)h+=ck(x,cy(p,i,n),!k,!k&&i===n-1&&o.sel===q?'style="stroke:#ffce3a;stroke-width:11"':!k&&i===n-1&&o.can&&o.can.has(q)?'style="stroke:#ffce3a;stroke-width:6"':'');
+    if(n>5)h+=`<text x="${x}" y="${cy(p,n-1,n)+10}" text-anchor="middle" font-size="30" font-weight="800" fill="${k?'#fff':'#2a1712'}" stroke="${k?'#8a162c':'#f3e3c0'}" stroke-width="9" paint-order="stroke">${n}</text>`;}}
+  if(o.dest)for(const p of o.dest.keys())if(p>0){const n=me[p],y=p>12?Math.min(cy(p,n,n+1),TOP+350):Math.max(cy(p,n,n+1),BOT-350);h+=`<circle cx="${colX(p)}" cy="${y}" r="24" fill="#ffce3a" stroke="#2a1712" stroke-width="5"/>`;}
   if(o.arrows){const cnt={};for(const m of o.arrows){const f=m.p,t=m.p-m.d,mine=m.mine!==false,F=mine?f:E.OP(f),x1=colX(F),k=f+'-'+t;cnt[k]=(cnt[k]||0)+1;const y1=F>12?TOP+120:BOT-120;let x2,y2;
       if(t>0){const T=mine?t:E.OP(t);x2=colX(T);y2=T>12?TOP+170:BOT-170;}else{x2=tx;y2=mine?BOT-190:TOP+190;}
-      const c=o.color||'#14735a',dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-      if(cnt[k]===1)h+=`<path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="#fff" stroke-width="18" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M${x2} ${y2}L${x2-ux*42-uy*25} ${y2-uy*42+ux*25}L${x2-ux*42+uy*25} ${y2-uy*42-ux*25}Z" fill="${c}" stroke="#fff" stroke-width="4"/>`;
-      else h+=`<circle cx="${x1}" cy="${y1}" r="23" fill="${c}" stroke="#fff" stroke-width="4"/><text x="${x1}" y="${y1+10}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">×${cnt[k]}</text>`;}}
+      const c=o.color||'#ffce3a',dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      if(cnt[k]===1)h+=`<path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="#2a1712" stroke-width="18" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M${x2} ${y2}L${x2-ux*42-uy*25} ${y2-uy*42+ux*25}L${x2-ux*42+uy*25} ${y2-uy*42-ux*25}Z" fill="${c}" stroke="#2a1712" stroke-width="4"/>`;
+      else h+=`<circle cx="${x1}" cy="${y1}" r="23" fill="${c}" stroke="#2a1712" stroke-width="4"/><text x="${x1}" y="${y1+10}" text-anchor="middle" font-size="28" font-weight="700" fill="#2a1712">×${cnt[k]}</text>`;}}
   if(o.dice)h+=diceSvg(o.dice,o.left,o.mineDice);
   return h;}
 function diceSvg(d,left,mine){const dbl=d[0]===d[1],list=dbl?[d[0],d[0],d[0],d[0]]:d,l=(left||list).slice();let h='';const sz=64,gap=12,w=list.length*sz+(list.length-1)*gap;
   const cx=mine?X0+9*CW+BAR:X0+3*CW;let x=cx-w/2;const P={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[0,2],[2,0],[2,2]],5:[[0,0],[0,2],[1,1],[2,0],[2,2]],6:[[0,0],[0,1],[0,2],[2,0],[2,1],[2,2]]};
-  for(const v of list){const i=l.indexOf(v),on=i>=0;if(on)l.splice(i,1);h+=`<g opacity="${on?1:.35}"><rect x="${x}" y="${450-sz/2}" width="${sz}" height="${sz}" rx="12" fill="${mine?'#fbf5e6':'#9c332d'}" stroke="#3c2616" stroke-width="3"/>`;for(const [a,b] of P[v])h+=`<circle cx="${x+15+a*17}" cy="${450-sz/2+15+b*17}" r="6.5" fill="${mine?'#2a1c0c':'#fff'}"/>`;h+='</g>';x+=sz+gap;}return h;}
+  for(const v of list){const i=l.indexOf(v),on=i>=0;if(on)l.splice(i,1);h+=`<g opacity="${on?1:.35}"><rect x="${x}" y="${450-sz/2}" width="${sz}" height="${sz}" rx="12" fill="${mine?'#fff6e2':'#b8263f'}" stroke="#3c2616" stroke-width="3"/>`;for(const [a,b] of P[v])h+=`<circle cx="${x+15+a*17}" cy="${450-sz/2+15+b*17}" r="6.5" fill="${mine?'#a01c34':'#fff6e2'}"/>`;h+='</g>';x+=sz+gap;}return h;}
 /* ---------- screens ---------- */
 function top(t,on){back=on;return `<div class="top"><button data-a="back" aria-label="Назад">←</button><div class="t">${t}</div></div>`;}
 const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f;};
 app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back)back();});
-function home(){run++;S=null;back=null;const g=load('game',null);
-  app.innerHTML=`<div class="scroll"><h1>Довгі нарди</h1><p class="dim">Грай проти тренера. Після кожного ходу він покаже, що можна було зіграти краще й чому.</p>
-  <div class="menu" style="margin-top:18px">${g?'<button class="p" id="res"><b>Продовжити партію</b><span>Збережена на твоєму останньому ході</span></button>':''}
-  <button ${g?'':'class="p"'} id="new"><b>Нова партія</b><span>Рівень: ${LV[cfg.level].n}</span></button>
+const wg=(v,i)=>`<i class="wg" style="--v:${Math.max(0,Math.min(1,v||0)).toFixed(3)};--c:var(--${i%2?'copper':'teal'})"></i>`;
+let opened=false;
+function dayPuzzle(){const d=new Date(),n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY),k=TH[n%TH.length],L=BANK[k];return unpack(L[Math.floor(n/TH.length)%L.length],k);}
+function home(){run++;S=null;back=null;const g=load('game',null),q=g||dayPuzzle(),P=planNow(),rd=load('read',[]).length,first=!opened;opened=true;
+  const pv=(Math.min(plan.rep,P.need)+Math.min(plan.pz,5)+Math.min(plan.g,1))/(P.need+6);
+  app.innerHTML=`<div class="scroll home"><div class="menu"><h1>Довгі нарди</h1>
+  <button class="hero ${first?'intro':''}" id="${g?'res':'day'}"><svg viewBox="0 0 1000 900" aria-hidden="true">${boardSvg(q.me,q.op,{dice:q.dice,mineDice:true})}</svg><span>${g?`Твій хід, випало ${q.dice.join('-')}`:done.has(q.id)?'Задача дня вже розв’язана':`Задача дня: випало ${q.dice.join('-')}`}<em>${g?'Продовжити партію':done.has(q.id)?'Ще раз':'Знайти хід'}</em></span></button>
+  <button class="p" id="new"><b>Нова партія</b><span>Суперник: ${LV[cfg.level].n}</span></button></div><div class="menu">
   ${online.has?`<button id="onl"><b>Грати онлайн</b><span>${online.homeText().replace(/[<>&]/g,'')}</span></button>`:''}
-  <button id="dy"><b>План на сьогодні</b><span>${planText()}</span></button>
-  <button id="pz"><b>Тренування</b><span>${BN} ${C.pl(BN,'задача','задачі','задач')} за темами й вправи на рахунок</span></button>
-  <button id="er"><b>Мої помилки</b><span>${errs.length?`На сьогодні: ${dueErrs().length}, усього ${errs.length}`:'Поки порожньо'}</span></button>
-  <button id="le"><b>Правила й статті</b><span>${ARTICLES.length} коротких статей із прикладами</span></button>
-  <button id="st"><b>Мій прогрес</b><span>Точність ходів і слабкі місця</span></button></div>
+  <button class="w" id="dy"><b>План на сьогодні</b><span>${planText()}</span>${wg(pv,0)}</button>
+  <button class="w" id="pz"><b>Тренування</b><span>Розв’язано ${done.size} з ${BN} задач</span>${wg(done.size/BN,1)}</button>
+  <button class="w" id="er"><b>Мої помилки</b><span>${errs.length?`На сьогодні ${dueErrs().length}, усього ${errs.length}`:'Поки порожньо'}</span>${wg(errs.length?1-dueErrs().length/errs.length:0,0)}</button>
+  <button class="w" id="le"><b>Правила й статті</b><span>Прочитано ${rd} з ${ARTICLES.length}</span>${wg(rd/ARTICLES.length,1)}</button>
+  <button class="w" id="st"><b>Мій прогрес</b><span>${stat.moves?`Точних ходів: ${acc(stat.g)}%`:'З’явиться після першої партії'}</span>${wg(acc(stat.g)/100,0)}</button>
   <h2>Рівень суперника</h2><div class="seg">${LV.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===cfg.level}">${l.n}</button>`).join('')}</div>
-  <p class="dim sm" style="margin-top:8px">Аналіз завжди працює на повну силу, рівень змінює лише гру суперника.</p></div>`;
+  <p class="dim sm" style="margin-top:10px">Аналіз завжди працює на повну силу, рівень змінює лише гру суперника.</p></div></div>`;
+  on('#day',()=>{const z=dayPuzzle();z.kind='mix';position(z,'Задача дня','puzzle',home);});
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{cfg.level=+b.dataset.l;save('cfg',cfg);const y=$('.scroll').scrollTop;home();$('.scroll').scrollTop=y;});
   on('#res',()=>resume(g));on('#new',()=>{if(g&&!$('#new').dataset.ok){$('#new').dataset.ok=1;$('#new').querySelector('span').textContent='Поточна партія з тренером зникне. Натисни ще раз, щоб почати';return;}newGame();});
   on('#onl',()=>online.lobby());on('#dy',dayPlan);on('#pz',training);on('#er',()=>errs.length?review():errEmpty());on('#le',library);on('#st',progress);}
@@ -71,13 +77,13 @@ const weak=th=>Object.keys(th).sort((a,b)=>th[b]-th[a]);
 const LEVELS=[[.012,'Майстер'],[.025,'Сильний гравець'],[.065,'Аматор'],[.12,'Новачок'],[9,'Початківець']],f3=x=>x.toFixed(3).replace('.',',');
 function level(){let n=0,l=0;for(let i=stat.hist.length-1;i>=0&&n<150;i--){n+=stat.hist[i].n;l+=stat.hist[i].l;}return n<30?null:{v:l/n,name:LEVELS.find(x=>l/n<x[0])[1]};}
 function progress(){const w=weak(stat.th),L=level(),H=stat.hist.slice(-30).map(h=>h.l/Math.max(1,h.n)),mx=Math.max(.12,...H),y=v=>(15+130*v/mx).toFixed(1);
-  const g=H.length>1?`<h2>Втрата за хід по партіях</h2><p class="dim sm">Що вища лінія, то точніша гра.</p><svg viewBox="0 0 600 170" style="width:100%;display:block" role="img" aria-label="Графік середньої втрати за хід">${[[.005,'Майстер'],[.038,'Аматор'],[.1,'Новачок']].map(([v,t])=>`<path d="M10 ${y(v)}H590" stroke="#35504b" stroke-width="2" stroke-dasharray="6 6"/><text x="590" y="${+y(v)+18}" text-anchor="end" font-size="16" fill="#a9bab3">${t}</text>`).join('')}<path d="${H.map((v,i)=>`${i?'L':'M'}${(10+470*i/(H.length-1)).toFixed(1)} ${y(v)}`).join('')}" fill="none" stroke="#e0ad4c" stroke-width="3.5" stroke-linejoin="round"/></svg>`:'';
+  const g=H.length>1?`<h2>Втрата за хід по партіях</h2><p class="dim sm">Що вища лінія, то точніша гра.</p><svg viewBox="0 0 600 170" style="width:100%;display:block" role="img" aria-label="Графік середньої втрати за хід">${[[.005,'Майстер'],[.038,'Аматор'],[.1,'Новачок']].map(([v,t])=>`<path d="M10 ${y(v)}H590" stroke="#8fa886" stroke-width="2" stroke-dasharray="6 6"/><text x="590" y="${+y(v)+18}" text-anchor="end" font-size="16" fill="#4f5644">${t}</text>`).join('')}<path d="${H.map((v,i)=>`${i?'L':'M'}${(10+470*i/(H.length-1)).toFixed(1)} ${y(v)}`).join('')}" fill="none" stroke="#a01c34" stroke-width="3.5" stroke-linejoin="round"/></svg>`:'';
   app.innerHTML=top('Мій прогрес',home)+`<div class="scroll">${L?`<h1>${L.name}</h1><p>Середня втрата за хід: <b>${f3(L.v)}</b>. Для порівняння: бот «Новачок» втрачає 0,100, «Аматор» 0,038, «Майстер» 0,005.</p>`:'<p>Рівень з’явиться, коли ти закінчиш партію, а розібраних ходів набереться хоча б 30.</p>'}${g}
   ${w.length?`<h2>Над чим працювати</h2>${w.slice(0,3).map(k=>`<button class="row" data-th="${k}"><span><b>${C.THEMES[k]}</b><br><span class="dim sm">Помилок: ${stat.th[k]}</span></span><span>Тренувати</span></button>`).join('')}`:''}
   <h2>Цифри</h2><table><tr><td>Партій зіграно</td><td>${stat.games}</td></tr><tr><td>Перемог</td><td>${stat.wins}${stat.mars?` (марсів: ${stat.mars})`:''}</td></tr><tr><td>Точних ходів</td><td>${acc(stat.g)}%</td></tr>${Object.keys(GN).map(k=>`<tr><td>${GN[k]}</td><td>${stat.g[k]||0}</td></tr>`).join('')}<tr><td>Задач розв’язано</td><td>${stat.pzok} з ${stat.pz}</td></tr></table></div>`;
   app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>theme(b.dataset.th));}
 /* ---------- daily plan ---------- */
-function planText(){const p=planNow();return p.ok?`Виконано! Днів поспіль: ${plan.str}`:`Повторення ${Math.min(plan.rep,p.need)}/${p.need} · задачі ${Math.min(plan.pz,5)}/5 · партія ${Math.min(plan.g,1)}/1`;}
+function planText(){const p=planNow();return p.ok?`Виконано! Днів поспіль: ${plan.str}`:`${p.need?`Повторення ${Math.min(plan.rep,p.need)}/${p.need}, `:''}${p.need?'з':'З'}адачі ${Math.min(plan.pz,5)}/5, партія ${Math.min(plan.g,1)}/1`;}
 function dayPlan(){run++;S=null;const p=planNow(),row=(id,t,d,a,b,off)=>`<button class="row" id="${id}" ${off?'disabled':''}><span><b>${t}</b><br><span class="dim sm">${d}</span></span><span class="${a>=b?'good':''}">${a>=b?'Готово':`${a} з ${b}`}</span></button>`;
   app.innerHTML=top('План на сьогодні',home)+`<div class="scroll"><p>Приблизно пів години. Краще потроху щодня, ніж багато раз на тиждень.</p>${row('p1','Повторити помилки',p.need?'Позиції, які час пригадати':'Сьогодні повторювати нічого',Math.min(plan.rep,p.need),p.need,!dueErrs().length)}${row('p2','П’ять задач','Найчастіше на твої слабкі теми',Math.min(plan.pz,5),5)}${row('p3','Одна партія з тренером','Думай над кожним ходом і дочитуй розбір',Math.min(plan.g,1),1)}<p class="${p.ok?'good':'dim'}">${p.ok?`План виконано. Днів поспіль: ${plan.str}.`:plan.str?`Днів поспіль: ${plan.str}. Не перервай серію!`:'Виконай усе, щоб почати серію.'}</p></div>`;
   on('#p1',()=>review());on('#p2',()=>puzzle('mix'));on('#p3',()=>{const g=load('game',null);g?resume(g):newGame();});}
@@ -86,7 +92,7 @@ const TH=Object.keys(BANK),BN=TH.reduce((n,k)=>n+BANK[k].length,0),LV3=['','ле
 const unpack=(x,th)=>({me:[...x.slice(0,25)].map(c=>parseInt(c,16)),op:[...x.slice(25,50)].map(c=>parseInt(c,16)),dice:[+x[50],+x[51]],lv:+x[52],th,id:x});
 const cntDone=k=>BANK[k].filter(x=>done.has(x)).length;
 function training(){run++;S=null;const w=weak(stat.th)[0];app.innerHTML=top('Тренування',home)+`<div class="scroll menu"><button class="p" id="mx"><b>Змішані задачі</b><span>Тренер спитає ще й про причину ходу</span></button>
-  <h2>За темою</h2>${TH.map(k=>`<button data-th="${k}"><b>${C.THEMES[k]}</b><span>${cntDone(k)} з ${BANK[k].length}${k===w?' · твоя найслабша тема':''}</span></button>`).join('')}
+  <h2>За темою</h2>${TH.map((k,i)=>`<button class="w" data-th="${k}"><b>${C.THEMES[k]}</b><span>${cntDone(k)} з ${BANK[k].length}${k===w?', найслабша тема':''}</span>${wg(cntDone(k)/BANK[k].length,i)}</button>`).join('')}
   <h2>Рахунок</h2><button id="d1"><b>Хто попереду?</b><span>Порахуй гонку на око</span></button><button id="d2"><b>Закриті числа</b><span>Які числа не випустять шашку з голови</span></button>
   <h2>Без кінця</h2><button id="en"><b>Випадкові позиції</b><span>Гра щоразу створює нову</span></button></div>`;
   app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>theme(b.dataset.th));on('#mx',()=>puzzle('mix'));on('#d1',()=>drill('race'));on('#d2',()=>drill('block'));on('#en',()=>puzzle());}
@@ -95,7 +101,7 @@ function theme(k){run++;S=null;const A=ARTICLES.filter(a=>a.th===k);app.innerHTM
 function pick(k){if(k==='mix'){const W=TH.map(t=>1+Math.min(3,(stat.th[t]||0)/3));let x=Math.random()*W.reduce((a,b)=>a+b,0);k=TH[TH.length-1];for(let i=0;i<TH.length;i++){x-=W[i];if(x<=0){k=TH[i];break;}}}
   const last=S&&S.q&&S.q.id;let L=BANK[k].filter(x=>!done.has(x)&&x!==last);if(!L.length)L=BANK[k].filter(x=>x!==last);const lo=Math.min(...L.map(x=>+x[52]));L=L.filter(x=>+x[52]===lo);return unpack(L[Math.floor(Math.random()*L.length)],k);}
 /* ---------- articles ---------- */
-function library(){run++;S=null;const rd=new Set(load('read',[]));app.innerHTML=top('Правила й статті',home)+`<div class="scroll menu"><button id="ru"><b>Правила гри</b><span>Почни звідси, якщо граєш уперше</span></button><h2>Статті</h2>${ARTICLES.map(a=>`<button data-ar="${a.id}"><b>${a.t}</b><span>${a.m} хв${rd.has(a.id)?' · прочитано':''}</span></button>`).join('')}</div>`;
+function library(){run++;S=null;const rd=new Set(load('read',[]));app.innerHTML=top('Правила й статті',home)+`<div class="scroll menu"><button id="ru"><b>Правила гри</b><span>Почни звідси, якщо граєш уперше</span></button><h2>Статті</h2>${ARTICLES.map(a=>`<button data-ar="${a.id}"><b>${a.t}</b><span>${a.m} хв${rd.has(a.id)?', прочитано':''}</span></button>`).join('')}</div>`;
   on('#ru',lessons);app.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>article(b.dataset.ar,library));}
 async function article(id,ret){run++;const my=run;S=null;const a=ARTICLES.find(x=>x.id===id),rd=new Set(load('read',[]));rd.add(id);save('read',[...rd]);
   app.innerHTML=top('Стаття',ret)+`<div class="scroll art"><h1>${a.t}</h1>${a.b.map((b,i)=>typeof b==='string'?b:b.tab?`<table class="d">${b.tab.map((r,j)=>`<tr>${r.map(c=>j?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</table>`:`<div class="exa" id="ex${i}"></div>`).join('')}${a.th?`<button class="p" id="go" style="width:100%;margin-top:8px">Тренувати: ${C.THEMES[a.th]}</button>`:'<button class="p" id="go" style="width:100%;margin-top:8px">До тренувань</button>'}</div>`;
@@ -115,10 +121,10 @@ function drill(kind,ok,n){run++;S=null;ok=ok||0;n=n||0;let q;do{const k=TH[Math.
     op.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;sel.has(v)?sel.delete(v):sel.add(v);b.setAttribute('aria-pressed',sel.has(v));});
     const e=$('#dn');e.innerHTML='<button class="p" style="width:100%">Перевірити</button>';e.firstChild.onclick=()=>{const r=shut.length===sel.size&&shut.every(d=>sel.has(d)),k=36-shut.length*shut.length;op.querySelectorAll('button').forEach(z=>{z.disabled=true;});an.innerHTML=`<p class="${r?'good':'bad'}"><b>${r?'Правильно!':'Ні.'} Закрито: ${shut.join(', ')}.</b></p><p>Це пункти ${shut.map(d=>24-d).join(', ')}. Хоча б одне відкрите число випадає в ${k} кидках із 36 (${Math.round(100*k/36)}%): 36 − ${shut.length}×${shut.length}.</p>`;next(r);};}}
 /* ---------- game shell ---------- */
-function shell(title){app.innerHTML=`<div class="game">${top(title,home)}<div class="who"><span><i class="dot" style="background:#9c332d"></i><b id="on">Тренер</b></span><span id="oi"></span></div><div class="bw"><svg id="bd" viewBox="0 0 1000 900"></svg></div><div class="who"><span><i class="dot" style="background:#f3e8cf"></i><b>Ти</b></span><span id="mi"></span></div><div class="coach" id="co" aria-live="polite"></div><div class="act" id="ac"></div></div>`;
+function shell(title){app.classList.add('wide');app.innerHTML=`<div class="game">${top(title,home)}<div class="who"><span><i class="dot o"></i><b id="on">Тренер</b></span><span id="oi"></span></div><div class="bw"><svg id="bd" viewBox="0 0 1000 900"></svg></div><div class="who"><span><i class="dot"></i><b>Ти</b></span><span id="mi"></span></div><div class="coach" id="co" aria-live="polite"></div><div class="act" id="ac"></div></div>`;
   $('#bd').addEventListener('click',tap);}
 function draw(o){const s=S;$('#bd').innerHTML=boardSvg(s.me,s.op,Object.assign({dice:s.dice,left:s.left,mineDice:s.turn==='me'},o));
-  const pip=a=>a.reduce((t,n,i)=>t+n*i,0);$('#oi').textContent=`До фінішу ${pip(s.op)}`;$('#mi').textContent=(s.win!=null?`Шанс виграти ${C.pc(s.win)} · `:'')+`До фінішу ${pip(s.me)}`;}
+  const pip=a=>a.reduce((t,n,i)=>t+n*i,0);$('#oi').textContent=`До фінішу ${pip(s.op)}`;$('#mi').textContent=(s.win!=null?`Шанс виграти ${C.pc(s.win)}, `:'')+`${s.win!=null?'до':'До'} фінішу ${pip(s.me)}`;}
 function say(h){const c=$('#co');c.innerHTML=h;c.scrollTop=0;}
 function acts(l){const a=$('#ac');a.innerHTML='';for(const [t,f,p,dis] of l){const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.disabled=!!dis;b.onclick=f;a.appendChild(b);}}
 async function animate(path,mine,id){const side=mine?'me':'op',quick=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -139,7 +145,7 @@ function refresh(){const s=S;s.st=s.g.n?E.steps(s.me,s.op,s.left,s.base[24],s.g.
   s.dest=s.sel?dests(s.sel):null;draw({can,sel:s.sel,dest:s.dest,arrows:s.arrows});
   const only=s.g.list.length===1&&s.g.n>0;
   if(!s.g.n){say(`<p>Випало ${s.dice.join('-')}, але ходу немає. Усі потрібні пункти закриті.</p>`);return acts([['Далі',()=>finishMine(),1]]);}
-  if(!s.hist.length&&!s.hint)say((s.intro||'')+(only?`<p>Випало ${s.dice.join('-')}. Тут лише один можливий хід.</p>`:`<p>Випало ${s.dice.join('-')}. Обери шашку із зеленим обідком, потім зелену позначку.</p>`));
+  if(!s.hist.length&&!s.hint)say((s.intro||'')+(only?`<p>Випало ${s.dice.join('-')}. Тут лише один можливий хід.</p>`:`<p>Випало ${s.dice.join('-')}. Обери шашку з жовтим обідком, потім жовту позначку.</p>`));
   if(done)acts([['Скасувати',undo],['Готово',()=>finishMine(),1]]);
   else if(only&&!s.hist.length)acts([['Зіграти',async()=>{const id=run;s.phase='anim';acts([]);if(await animate(E.path(s.g.list[0]),true,id))finishMine();},1]]);
   else if(s.mode==='net')acts([['Скасувати',undo,0,!s.hist.length]]);
@@ -191,8 +197,8 @@ async function finishMine(){const s=S,id=run;if(s.mode==='net')return online.com
   else puzzleDone(loss,mine===best,show,again);}
 /* ---------- game loop ---------- */
 async function newGame(){run++;const id=run;save('game',null);S={mode:'game',me:start(),op:start(),log:[],curve:[],level:cfg.level,turn:'op',dice:null,left:null,intro:''};
-  shell(`Партія · ${LV[cfg.level].n}`);let a,b;do{a=die();b=die();}while(a===b);S.phase='wait';draw();say(`<p>Жереб: у тебе ${a}, у мене ${b}. ${a>b?'Починаєш ти.':'Починаю я.'}</p>`);acts([[a>b?'Кинути кубики':'Далі',()=>{if(id===run)a>b?rollMine():botTurn();},1]]);}
-function resume(g){run++;S=Object.assign({mode:'game',intro:''},g);S.curve=S.curve||[];cfg.level=S.level;save('cfg',cfg);shell(`Партія · ${LV[S.level].n}`);beginMine();}
+  shell(`Партія, ${LV[cfg.level].n}`);let a,b;do{a=die();b=die();}while(a===b);S.phase='wait';draw();say(`<p>Жереб: у тебе ${a}, у мене ${b}. ${a>b?'Починаєш ти.':'Починаю я.'}</p>`);acts([[a>b?'Кинути кубики':'Далі',()=>{if(id===run)a>b?rollMine():botTurn();},1]]);}
+function resume(g){run++;S=Object.assign({mode:'game',intro:''},g);S.curve=S.curve||[];cfg.level=S.level;save('cfg',cfg);shell(`Партія, ${LV[S.level].n}`);beginMine();}
 function rollMine(){S.dice=[die(),die()];S.retry=false;beginMine();}
 function nextTurn(){if(S.me[0]===15)return over(true);botTurn();}
 async function botTurn(){const s=S,id=run,L=LV[s.level];s.turn='op';s.phase='bot';s.arrows=null;s.dice=[die(),die()];s.left=s.dice[0]===s.dice[1]?Array(4).fill(s.dice[0]):s.dice.slice();
@@ -215,7 +221,7 @@ function over(won){const s=S,net=s.mode==='net';run++;if(!net)save('game',null);
   const line=c.map((v,i)=>`${i?'L':'M'}${(10+580*i/Math.max(1,c.length-1)).toFixed(1)} ${(150-140*v).toFixed(1)}`).join('');
   function page(){run++;S=null;app.innerHTML=top('Розбір партії',home)+`<div class="scroll"><h1>${won?'Перемога':'Поразка'}${mars?' марсом':''}</h1>
   <p>Точних ходів: ${acc(g)}% з ${s.log.length}, де був вибір.${s.log.length?` Середня втрата за хід: ${f3(s.log.reduce((t,l)=>t+l.loss,0)/s.log.length)}.`:''}</p>
-  <h2>Твій шанс виграти впродовж партії</h2><svg viewBox="0 0 600 160" style="width:100%;display:block" role="img" aria-label="Графік шансу виграти"><path d="M10 80H590" stroke="#35504b" stroke-width="2" stroke-dasharray="6 6"/><path d="M10 10H590M10 150H590" stroke="#35504b" stroke-width="1"/><path d="${line}" fill="none" stroke="#e0ad4c" stroke-width="3.5" stroke-linejoin="round"/><text x="12" y="28" font-size="17" fill="#a9bab3">100%</text><text x="12" y="98" font-size="17" fill="#a9bab3">50%</text></svg>
+  <h2>Твій шанс виграти впродовж партії</h2><svg viewBox="0 0 600 160" style="width:100%;display:block" role="img" aria-label="Графік шансу виграти"><path d="M10 80H590" stroke="#8fa886" stroke-width="2" stroke-dasharray="6 6"/><path d="M10 10H590M10 150H590" stroke="#8fa886" stroke-width="1"/><path d="${line}" fill="none" stroke="#a01c34" stroke-width="3.5" stroke-linejoin="round"/><text x="12" y="28" font-size="17" fill="#4f5644">100%</text><text x="12" y="98" font-size="17" fill="#4f5644">50%</text></svg>
   <h2>Якість ходів</h2><table>${Object.keys(GN).map(k=>`<tr><td>${GN[k]}</td><td>${g[k]||0}</td></tr>`).join('')}</table>
   ${w.length?`<h2>Головний урок партії</h2><p><b>${C.THEMES[w[0]]}.</b> ${C.ADVICE[w[0]]}</p>`:''}
   ${worst.length?`<h2>Ходи, які варто переграти</h2>${worst.map((l,i)=>`<button class="row" data-w="${i}"><span>${l.dice.join('-')}: ${l.mv}</span><span class="${l.loss>=.1?'bad':'warn'}">${C.grade(l.loss).name}</span></button>`).join('')}`:''}
@@ -231,10 +237,10 @@ function puzzleDone(loss,best,show,again){const s=S,ok=loss<.02,add=t=>$('#co').
         else add('<p class="dim sm">Правильно. Розклад не змінюється, бо час повторення ще не настав.</p>');save('errs',errs);if(was)planAdd('rep');}}}
   const left=dueErrs().filter(e=>e!==s.q),nxt=s.mode==='puzzle'?['Наступна',()=>puzzle(s.q.kind),1]:s.mode==='errs'?(left.length?['Наступна',()=>review(),1]:['Готово',dayPlan,1]):['До розбору',s.ret,1];
   acts(best?[nxt]:[['Кращий хід',show],['Ще раз',again],nxt]);}
-function review(ahead){const D=dueErrs();if(D.length)return position(D[0],`Повторення · ${D.length}`,'errs');
+function review(ahead){const D=dueErrs();if(D.length)return position(D[0],`Повторення: ${D.length}`,'errs');
   if(ahead&&errs.length)return position(errs[Math.floor(Math.random()*errs.length)],'Повторення наперед','errs');
   run++;S=null;const nx=Math.min(...errs.map(e=>e.due)),d=Math.max(1,Math.round((nx-today())/DAY));app.innerHTML=top('Мої помилки',home)+`<div class="scroll"><p><b>На сьогодні все повторено.</b></p>${errs.length?`<p>У списку ${errs.length} ${C.pl(errs.length,'позиція','позиції','позицій')}. Наступне повторення ${d===1?'завтра':`через ${d} ${C.pl(d,'день','дні','днів')}`}.</p><p class="dim">Помилка повертається через 1, 3, 7 і 21 день. Саме пауза змушує пригадувати, а не впізнавати.</p><button id="ah" style="width:100%">Повторити наперед</button>`:''}</div>`;on('#ah',()=>review(true));}
-async function puzzle(kind){if(kind){const q=pick(kind);q.kind=kind;q.ask=kind==='mix';return position(q,kind==='mix'?`Задача · ${LV3[q.lv]}`:`${C.THEMES[kind]} · ${LV3[q.lv]}`,'puzzle',kind==='mix'?training:()=>theme(kind));}
+async function puzzle(kind){if(kind){const q=pick(kind);q.kind=kind;q.ask=kind==='mix';return position(q,kind==='mix'?`Задача, ${LV3[q.lv]}`:`${C.THEMES[kind]}, ${LV3[q.lv]}`,'puzzle',kind==='mix'?training:()=>theme(kind));}
   run++;const id=run;app.innerHTML=top('Задачі',training)+'<div class="scroll"><p class="dim">Шукаю цікаву позицію…</p></div>';
   for(let n=0;;n++){let a=start(),b=start();const stop=8+Math.floor(Math.random()*50);
     for(let t=0;t<90;t++){if(t%4===0){await wait(0);if(id!==run)return;}const d=[die(),die()],M=E.rank(a,b,...d).moves;
