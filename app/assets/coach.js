@@ -19,7 +19,7 @@ const grade=l=>{const g=grades.find(x=>l<x[0]);return{id:g[1],name:g[2],cls:g[3]
 /* reasons why position x is better than y (same side, same opponent) */
 function compare(x,y,b,ox,oy){const X=E.traits(x,b),Y=E.traits(y,b),r=[];const add=(th,w,t)=>r.push({th,w,t});
   const contact=E.far(x)+E.far(b)>24;
-  let d=X.off-Y.off;if(d>0)add('race',d*1.5,`Знято ${sh(X.off)} замість ${Y.off}.`);
+  let d=X.off-Y.off;if(d>0)add('race',d*1.5,`Знято ${X.off} ${pl(X.off,'шашку','шашки','шашок')} замість ${Y.off}.`);
   d=X.head-Y.head;if(d<0)add('head',-d*(contact?1.3:.5),`На голові лишається ${sh(X.head)}, а не ${Y.head}.`);
   if(contact){d=X.prime-Y.prime;if(d>0&&X.prime>=3)add('wall',d*(X.prime>=4?1.6:1),`Перед суперником стоїть ряд із ${X.prime} пунктів поспіль (${X.wall.slice().sort((p,q)=>q-p).join(', ')}), а не з ${Y.prime}.`);
    d=X.oppLost-Y.oppLost;if(d>.25)add('press',d*1.3,`Суперникові тісніше: з наступного кидка він утратить у середньому ${f1(X.oppLost)} очка замість ${f1(Y.oppLost)}.`);
