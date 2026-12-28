@@ -47,7 +47,7 @@ function diceSvg(d,left,mine){const dbl=d[0]===d[1],list=dbl?[d[0],d[0],d[0],d[0
 /* ---------- screens ---------- */
 function top(t,on){back=on;return `<div class="top"><button data-a="back" aria-label="Назад">←</button><div class="t">${t}</div></div>`;}
 const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f;};
-app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back){online.closeChat();back();}});
+app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back){while(online.closeChat());back();}});
 const wg=(v,i)=>`<i class="wg" style="--v:${Math.max(0,Math.min(1,v||0)).toFixed(3)};--c:var(--teal)"></i>`;
 let opened=false;
 function dayPuzzle(){const d=new Date(),n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY),k=TH[n%TH.length],L=BANK[k];return unpack(L[Math.floor(n/TH.length)%L.length],k);}
