@@ -45,12 +45,24 @@ input{width:100%;font:inherit;color:inherit;background:var(--card);border:2px so
 ol{margin:0 0 12px;padding-left:24px}.art ul{margin:0 0 12px;padding-left:22px}.exa{background:var(--card);margin:20px -20px;padding:0 20px 16px}.exa svg{width:calc(100% + 40px);margin:0 -20px 14px;height:auto;display:block}.exa button{background:var(--teal);color:#fff;font-weight:700}
 table.d{margin:6px 0 16px}table.d th{text-align:right;font-size:15px;font-weight:700;color:var(--dim);padding:6px 0 6px 8px;border-bottom:2px solid var(--ink)}table.d td{text-align:right;padding-left:8px}table.d th:first-child,table.d td:first-child{text-align:left;padding-left:0}
 .game{display:flex;flex-direction:column;height:100%;min-height:0}
+#soc{display:flex;gap:4px;padding:4px 14px 0}#soc button{flex:none;padding:6px 10px;min-height:44px;font-size:15px;position:relative}#soc .em{flex:1;min-width:36px;padding:0;font-size:23px;background:none}#soc .em:active{transform:scale(1.25)}
+#bdg{display:inline-block;min-width:20px;margin-left:6px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;font-weight:700}#bdg[hidden]{display:none}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8}#fx i{position:absolute;font-style:normal;font-size:44px;line-height:1;transform:translate(-50%,-50%)}#fx .dt{width:14px;height:14px;border-radius:50%}
+#tst{position:fixed;left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;top:calc(env(safe-area-inset-top) + 10px);transform:translateY(-300%);max-width:min(92vw,560px);max-height:88px;overflow:hidden;padding:10px 16px;border-radius:8px;background:var(--ink);color:#fff;pointer-events:none;z-index:10;transition:transform .2s;overflow-wrap:anywhere}#tst.on{transform:none}
+@media (max-height:600px) and (orientation:portrait){.game.net #bd{max-height:46vh}.game.net .coach{min-height:40px}}
+#sht{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;height:62%;background:var(--bg);border-top:2px solid var(--ink);display:flex;flex-direction:column;z-index:7;padding-bottom:env(safe-area-inset-bottom)}
+.sh{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 16px}.sh b{flex:1;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh button{background:none;font-size:15px;color:var(--dim)}
+#msgs{flex:1;min-height:40px;overflow-y:auto;padding:6px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}#msgs p{margin:0;max-width:82%;padding:8px 12px;border-radius:12px;background:var(--card);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#msgs .mi{align-self:flex-end;background:var(--teal);color:#fff}#msgs p.big{font-size:32px;line-height:1.1;background:none;padding:2px 4px}#msgs p.dim{background:none;padding:0}
+.ph{display:flex;flex:none;gap:6px;overflow-x:auto;padding:6px 16px}.ph button{flex:none;font-size:15px;min-height:44px;padding:6px 12px}
+#sht form{display:flex;flex:none;gap:8px;padding:4px 16px 14px}#sht input{flex:1;min-width:0;margin:0}
+@media (min-width:1000px){#sht{left:auto;right:24px;margin:0;width:400px;border:2px solid var(--ink);border-bottom:0}}
+@media (prefers-reduced-motion:reduce){#tst{transition:none}#soc .em:active{transform:none}}
 @keyframes grow{from{transform:scaleY(0)}}
 .intro .pt{transform-box:fill-box;animation:grow .55s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*28ms)}.pt.up{transform-origin:50% 0}.pt.dn{transform-origin:50% 100%}
 @media (prefers-reduced-motion:reduce){.intro .pt{animation:none}}
 @media (min-width:621px){.home h1{font-size:150px}}
 @media (orientation:landscape) and (max-height:560px),(min-width:1000px) and (min-height:561px){
- #app.wide{max-width:1240px}.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start;padding-top:20px}.home .hero{width:100%;margin:0 0 14px}.home .menu>button.w{margin-right:0;width:calc(100% + 20px)}.home h1{font-size:min(11.6vw,140px);margin-top:4px}.game{display:grid;grid-template:auto auto auto 1fr auto/minmax(0,58fr) minmax(0,42fr)}.game .bw{grid-row:1/6;grid-column:1;display:flex;align-items:center;background:none}.game>*{grid-column:2}#bd{max-height:100vh}}
+ #app.wide{max-width:1240px}.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start;padding-top:20px}.home .hero{width:100%;margin:0 0 14px}.home .menu>button.w{margin-right:0;width:calc(100% + 20px)}.home h1{font-size:min(11.6vw,140px);margin-top:4px}.game{display:grid;grid-template:auto auto auto 1fr auto auto/minmax(0,58fr) minmax(0,42fr)}.game .bw{grid-row:1/7;grid-column:1;display:flex;align-items:center;background:none}.game>*{grid-column:2}#bd{max-height:100vh}}
 @media (min-width:1000px) and (min-height:561px){.game{column-gap:28px;padding:24px}.coach{font-size:19px}}
 #app{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button{touch-action:manipulation}html,body{height:100dvh;-webkit-text-size-adjust:100%}</style></head><body><div id="app"></div>
 <script>
@@ -360,8 +372,8 @@ async function setup(){const h=async s=>new Uint8Array(await crypto.subtle.diges
 async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o)))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r;}
 async function unseal(b){const u=new Uint8Array(b);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))));}
 function tell(){const L=[{peer:me,sameTab:true,isMe:true,kind:'viewer',presence:pres}];for(const [id,p] of peers)if([...p.on].some(([,at])=>Date.now()-at<75000))L.push({peer:id,sameTab:false,isMe:false,kind:'viewer',presence:p.o});onP({peers:L});}
-// presence goes to p/<me>; the newest game also stays in s/<me>, so a move waits for a player who is away
-function send(){const g=gen,o={t:Date.now(),o:pres};chain=chain.then(async()=>{if(g!==gen)return;const x=await seal(o),s=pres.g?await seal({t:o.t,o:pres.g}):null;for(const c of cl)if(c.connected){c.publish(base+'p/'+me,x,{retain:true});if(s)c.publish(base+'s/'+me,s,{retain:true});}}).catch(()=>{});return chain;}
+// presence goes to p/<me>; the newest game and chat also stay in s/<me>, so they wait for a player who is away
+function send(){const g=gen,o={t:Date.now(),o:pres};chain=chain.then(async()=>{if(g!==gen)return;const x=await seal(o),s=pres.g?await seal({t:o.t,o:pres.g,c:pres.c}):null;for(const c of cl)if(c.connected){c.publish(base+'p/'+me,x,{retain:true});if(s)c.publish(base+'s/'+me,s,{retain:true});}}).catch(()=>{});return chain;}
 function got(u,id,m,at){const p=peers.get(id)||{t:0,on:new Map(),o:null};if(m.t<p.t)return;p.on.set(u,at);const fresh=m.t>p.t;p.t=m.t;p.o=m.o;peers.set(id,p);if(fresh)tell();}
 function conn(){const u=cl.some(c=>c.connected);if(u!==up){up=u;onC(u);}}
 async function start(){const g=++gen;peers.clear();await setup();if(g!==gen)return;
@@ -371,7 +383,7 @@ async function start(){const g=++gen;peers.clear();await setup();if(g!==gen)retu
     c.on('message',async(t,b)=>{if(g!==gen||!t.startsWith(base))return;const kind=t.substr(base.length,1),id=t.slice(base.length+2);if(id===me)return;
       if(!b.length){const p=peers.get(id);if(p){p.on.delete(u);tell();}return;}
       let m;try{m=await unseal(b);}catch(e){return;}if(g!==gen||!m||typeof m.t!=='number'||!m.o)return;
-      if(kind==='s')return onS(m.o);
+      if(kind==='s')return onS(m.o,m.c);
       got(u,id,m,Date.now());});
     return c;});
   clearInterval(timer);timer=setInterval(()=>{if(pres.v)send();tell();},25000);}
@@ -381,6 +393,66 @@ addEventListener('hashchange',()=>{const c=parse(location.hash);if(c)join(c);});
 start();
 return{me,parse,join,get code(){return code;},connected:()=>up,presence(p){pres=Object.assign({},pres,p);for(const k in pres)if(pres[k]===null)delete pres[k];send();setTimeout(tell,0);return Promise.resolve();},
   onPeers(f){onP=f;setTimeout(tell,0);},onConnection(f){onC=f;setTimeout(()=>f(up),0);},onState(f){onS=f;},rnd};
+};
+</script><script>
+/* Chat, reactions, thrown things and nudges between two online players.
+   Every item sits in a short numbered outbox that travels with the sender's presence, so nothing is
+   shown twice and a friend who was away still gets the messages. X = {A,pub,beep,game}. */
+window.__social=function(X){'use strict';
+const A=X.A,$=s=>document.querySelector(s),REACT=['👏','😂','😮','🔥'],THROW={'🍅':'#c8402f','🌹':'#a01c34','☕':'#7a4a24','🎉':'#17766f'},SAY=['Гарний хід!','Пощастило!','Думаю…','Хвилинку','Ще відіграюся!','Гарна гра!'];
+const NAME={'👏':'Оплески','😂':'Сміх','😮':'Подив','🔥':'Вогонь','🍅':'Кинути помідор','🌹':'Кинути троянду','☕':'Пригостити кавою','🎉':'Кинути хлопавку'};
+let D=A.load('chat',null),quiet=A.load('quiet',false),unread=0,sent=[],nudged=0,throwing=false,toastT=0;
+const keep=()=>A.save('chat',D),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,friend=()=>{const G=X.game();return G?G.d.nm[1-G.r]:'Друг';};
+const send=()=>X.pub({c:D?{id:D.id,m:D.out}:null});
+/* a rematch with the same friend keeps the conversation on screen */
+function begin(id,mate){if(D&&D.id===id)return send();D={id,mate,log:D&&D.mate===mate?D.log:[],out:[],got:0,n:0};unread=0;keep();send();render();}
+function ensure(){const G=X.game();if(G&&(!D||D.id!==G.d.id))begin(G.d.id,G.mate);return !!G;}
+function push(k,x){if(!ensure())return false;const now=Date.now();sent=sent.filter(t=>now-t<8000);if(sent.length>=8){toast('Зачекай кілька секунд, забагато одразу.');return false;}sent.push(now);
+  D.out.push({n:++D.n,k,x,at:now});if(D.out.length>30)D.out.shift();log(true,k,x);keep();send();return true;}
+function log(mine,k,x){D.log.push({mine,k,x});if(D.log.length>80)D.log.shift();render();}
+const ok=m=>m&&Number.isInteger(m.n)&&m.n>0&&typeof m.x==='string'&&(m.k==='t'||(m.k==='r'&&REACT.includes(m.x))||(m.k==='o'&&Object.prototype.hasOwnProperty.call(THROW,m.x))||m.k==='n');
+function take(c){const G=X.game();if(!G||!c||c.id!==G.d.id||!Array.isArray(c.m))return;ensure();let texts=0;
+  const L=c.m.slice(-30).filter(m=>ok(m)&&m.n>D.got).sort((a,b)=>a.n-b.n);if(!L.length)return;
+  for(const m of L){D.got=m.n;const fresh=Math.abs(Date.now()-m.at)<45000,x=m.k==='t'?m.x.replace(/\s+/g,' ').trim().slice(0,200):m.x;if(!x&&m.k!=='n')continue;
+    if(m.k==='n'){if(fresh&&!quiet&&G.d.turn===G.r&&!G.d.end)shake();continue;}
+    log(false,m.k,x);if(m.k==='t'){texts++;if(!open())toast(friend()+': '+x);}
+    else if(fresh&&!quiet){m.k==='r'?rise(x,false):toss(x,false);}}
+  if(!open())unread+=texts;if(texts&&!quiet)X.beep(1);keep();badge();}
+/* ---- effects ---- */
+function layer(){let e=$('#fx');if(!e){e=document.createElement('div');e.id='fx';e.setAttribute('aria-hidden','true');document.body.appendChild(e);}return e;}
+function area(){const b=$('#bd'),r=b&&b.getBoundingClientRect();return r&&r.width?r:{left:innerWidth*.1,top:innerHeight*.1,width:innerWidth*.8,height:innerHeight*.6};}
+function put(t,x,y,frames,ms,cls){const L=layer();if(L.childElementCount>60)return;const e=document.createElement('i');e.textContent=t;if(cls)e.className=cls;e.style.left=x+'px';e.style.top=y+'px';L.appendChild(e);if(e.animate)e.animate(frames,{duration:ms,easing:'ease-out',fill:'forwards'});setTimeout(()=>e.remove(),ms);return e;}
+function rise(x,mine){const r=area();if(still())return put(x,r.left+r.width/2,r.top+r.height/2,[{opacity:1},{opacity:0}],1500);
+  const n=3,y=mine?r.top+r.height*.95:r.top+r.height*.4;for(let i=0;i<n;i++)setTimeout(()=>{const dx=(Math.random()-.5)*60;put(x,r.left+r.width*(.3+.2*i),y,[{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:`translate(calc(-50% + ${dx/2}px),-90%) scale(1.1)`,opacity:1,offset:.25},{transform:`translate(calc(-50% + ${dx}px),${-r.height*.4}px) scale(1)`,opacity:0}],1500);},i*110);}
+/* flies over the board to the other player's side and bursts there */
+function toss(x,mine){const r=area(),cx=r.left+r.width/2,y0=mine?r.top+r.height:r.top,y1=mine?r.top+r.height*.16:r.top+r.height*.84,tx=cx+(Math.random()-.5)*r.width*.3;if(still())return put(x,tx,y1,[{opacity:1},{opacity:0}],1500);
+  const dx=cx-tx,dy=y0-y1;put(x,tx,y1,[{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.7) rotate(0deg)`},{transform:`translate(calc(-50% + ${dx/2}px),calc(-50% + ${dy/2}px)) scale(1.9) rotate(260deg)`,offset:.3},{transform:'translate(-50%,-50%) scale(1) rotate(540deg)',opacity:1,offset:.55},{transform:'translate(-50%,-50%) scale(1.7) rotate(540deg)',opacity:1,offset:.65},{transform:'translate(-50%,-40%) scale(1.5) rotate(540deg)',opacity:0}],1500);
+  setTimeout(()=>{for(let i=0;i<12;i++){const a=i/12*6.283,d=40+Math.random()*50,e=put('',tx,y1,[{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(.3)`,opacity:0}],650,'dt');if(e)e.style.background=THROW[x];}if(!mine){try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}},820);}
+function shake(){X.beep(2);toast(friend()+' чекає: твій хід!');const b=$('#bd');if(b&&b.animate&&!still())b.animate([0,-7,7,-5,5,-2,0].map(v=>({transform:`translateX(${v}px)`})),{duration:420});}
+function toast(t){let e=$('#tst');if(!e){e=document.createElement('div');e.id='tst';e.setAttribute('role','status');document.body.appendChild(e);}e.textContent=t;e.className='on';clearTimeout(toastT);toastT=setTimeout(()=>{e.className='';},4500);}
+/* ---- bar under the board ---- */
+function bar(){const ac=$('#ac');if(!ac||$('#soc'))return;ensure();const e=document.createElement('div');e.id='soc';ac.parentNode.insertBefore(e,ac);ac.parentNode.classList.add('net');drawBar();}
+function drawBar(){const e=$('#soc');if(!e)return;const L=throwing?Object.keys(THROW):REACT;e.innerHTML=`<button id="cht">Чат<span id="bdg" hidden></span></button>${L.map(x=>`<button class="em" data-e="${x}" aria-label="${NAME[x]}">${x}</button>`).join('')}<button id="thr" aria-pressed="${throwing}">${throwing?'Реакції':'Кинути'}</button>`;
+  $('#cht').onclick=show;$('#thr').onclick=()=>{throwing=!throwing;drawBar();$('#thr').focus();};e.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=b.dataset.e;if(push(throwing?'o':'r',x))throwing?toss(x,true):rise(x,true);});badge();}
+function badge(){for(const e of document.querySelectorAll('#bdg')){e.hidden=!unread;e.textContent=unread;}}
+/* ---- chat sheet ---- */
+const open=()=>!!$('#sht');
+function show(){if(open()||!ensure())return;unread=0;badge();const e=document.createElement('div');e.id='sht';e.setAttribute('role','dialog');e.setAttribute('aria-label','Чат');
+  e.innerHTML=`<div class="sh"><b></b><button id="qt" aria-pressed="${quiet}">${quiet?'Реакції вимкнено':'Вимкнути реакції'}</button><button id="shx" aria-label="Закрити чат">✕</button></div><div id="msgs" aria-live="polite"></div><div class="ph">${SAY.map(t=>`<button>${t}</button>`).join('')}</div><form><input id="mt" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Повідомлення" aria-label="Повідомлення"><button class="p">Надіслати</button></form>`;
+  document.body.appendChild(e);e.querySelector('.sh b').textContent=friend();$('#shx').onclick=close;$('#qt').onclick=()=>{quiet=!quiet;A.save('quiet',quiet);const q=$('#qt');q.textContent=quiet?'Реакції вимкнено':'Вимкнути реакції';q.setAttribute('aria-pressed',quiet);};
+  e.querySelectorAll('.ph button').forEach(b=>b.onclick=()=>push('t',b.textContent));
+  e.querySelector('form').onsubmit=v=>{v.preventDefault();const i=$('#mt'),t=i.value.replace(/\s+/g,' ').trim();if(t&&push('t',t))i.value='';i.focus();};
+  e.onkeydown=v=>{if(v.key==='Escape')close();};place();render();}
+function close(){const e=$('#sht');if(!e)return false;e.remove();const b=$('#cht');if(b)b.focus();return true;}
+function render(){const e=$('#msgs');if(!e||!D)return;e.textContent='';if(!D.log.length){const p=document.createElement('p');p.className='dim';p.textContent='Напиши першим або надішли готову фразу.';e.appendChild(p);}
+  for(const m of D.log){const p=document.createElement('p');p.className=(m.mine?'mi':'fr')+(m.k==='t'?'':' big');p.textContent=m.x;e.appendChild(p);}e.scrollTop=e.scrollHeight;}
+/* stay above the on-screen keyboard */
+function place(){const e=$('#sht'),v=window.visualViewport;if(!e||!v)return;e.style.bottom=Math.max(0,innerHeight-v.height-v.offsetTop)+'px';e.style.maxHeight=Math.min(v.height-8,Math.max(300,v.height*.62))+'px';const m=$('#msgs');m.scrollTop=m.scrollHeight;}
+if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place);}
+function nudge(){const s=Math.ceil((nudged+15000-Date.now())/1000);if(s>0){toast(`Нагадати ще раз можна через ${s} с.`);return;}if(push2()){nudged=Date.now();toast('Нагадування надіслано.');}}
+function push2(){if(!ensure())return false;D.out.push({n:++D.n,k:'n',x:'',at:Date.now()});if(D.out.length>30)D.out.shift();keep();send();return true;}
+if(D){const G=X.game();if(G&&G.d.id===D.id)send();}
+return{begin,take,bar,show,close,nudge,badge,toast,get unread(){return unread;}};
 };
 </script><script>
 /* Two-player games over the page's live room. Everything travels as presence: each side shows
@@ -395,6 +467,7 @@ const pub=p=>{if(room)room.presence(p).catch(()=>{});};
 const keep=()=>A.save('net',G);
 let ac=null;addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}},{passive:true});
 function beep(n){try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=i%2?880:660;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2);}}catch(e){}try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}}
+const soc=window.__social({A,pub,beep:n=>beep(n),game:()=>G});
 const title=document.title;function flash(t){if(document.hidden)document.title=t;}document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=title;});
 /* ---- game state checks ---- */
 const arr=a=>Array.isArray(a)&&a.length===25&&a.every(n=>Number.isInteger(n)&&n>=0)&&a.reduce((x,y)=>x+y,0)===15;
@@ -405,7 +478,7 @@ const mate=()=>G&&others().find(p=>p.presence.g&&p.presence.g.id===G.d.id);
 function status(){return state==='wait'?'Підключаюся…':state==='off'?'Недоступно в цьому перегляді':others().length?`Зараз на сторінці: ${others().length}`:'Поки що тут лише ти';}
 /* ---- room events ---- */
 function handle(ch){peers=ch.peers;const m=peers.find(p=>p.sameTab);if(m)me=m.peer;
-  if(G&&!G.d.end){const p=mate();if(p)receive(p.presence.g);}
+  if(G){const p=mate();if(p){if(!G.d.end)receive(p.presence.g);soc.take(p.presence.c);}}
   if(inv){const p=others().find(p=>inv.to==='*'?p.presence.ans&&p.presence.ans.id===inv.id:p.peer===inv.to),a=p&&p.presence.ans;
     if(!p){if(known&&known.has(inv.to)){note='Гравець вийшов зі сторінки.';cancel();}}
     else if(a&&a.id===inv.id){if(a.ok&&sane(p.presence.g)&&p.presence.g.id===inv.id){const d=clean(p.presence.g);inv=null;begin(d,0,p.peer);}else if(!a.ok){note=`${nm(p.presence.n)} зараз не може грати.`;cancel();}}}
@@ -422,7 +495,7 @@ function openAsk(p,id){ask={peer:p.peer,id};beep(3);flash('Запит на гр�
   $('#yes').onclick=()=>{seen.add(id);closeAsk();inv=null;const s=()=>{const a=Array(25).fill(0);a[24]=15;return a;};
     const doc={id,seq:1,turn:A.die()%2,p:[s(),s()],d:[A.die(),A.die()],nm:[n,nm(name)],end:null};pub({ans:{id,ok:true},inv:null});begin(doc,1,p.peer);};$('#yes').focus();}
 function closeAsk(){ask=null;const e=$('#ask');if(e)e.remove();}
-function begin(d,r,mt){G={d,r,log:[],mate:mt};keep();pub({g:d,s:'busy',inv:null});beep(2);open(d.turn===r?'<p><b>Жереб: починаєш ти.</b></p>':'');}
+function begin(d,r,mt){G={d,r,log:[],mate:mt};keep();pub({g:d,s:'busy',inv:null});soc.close();soc.begin(d.id,mt);beep(2);open(d.turn===r?'<p><b>Жереб: починаєш ти.</b></p>':'');}
 function receive(x){if(!sane(x)||x.seq<=G.d.seq)return;const d=clean(x),o=G.d,r=G.r,q=1-r;let path=null;d.nm=o.nm;
   if(d.end&&d.end.r){if(d.end.w!==r)return;}
   else if(d.seq===o.seq+1){ // exactly one new move: it must be legal
@@ -435,20 +508,25 @@ function receive(x){if(!sane(x)||x.seq<=G.d.seq)return;const d=clean(x),o=G.d,r=
 function bad(){const c=$('#co');if(c&&A.S()&&A.S().mode==='net')A.say('<p class="warn">Суперник надіслав неможливий хід, тож я його не прийняв. Попроси його оновити сторінку.</p>');}
 /* ---- game screen ---- */
 function view(d,extra){const r=G.r;return Object.assign({mode:'net',me:d.p[r].slice(),op:d.p[1-r].slice(),dice:d.d.slice(),left:d.d[0]===d.d[1]?Array(4).fill(d.d[0]):d.d.slice(),turn:d.turn===r?'me':'op',phase:'net',win:null,intro:'',log:[],curve:[]},extra);}
-function open(intro){A.bump();A.setS(view(G.d));A.shell('Онлайн-партія');$('#on').textContent=G.d.nm[1-G.r];netWho();play(intro||'');}
+function open(intro){A.bump();A.setS(view(G.d));A.shell('Онлайн-партія');$('#on').textContent=G.d.nm[1-G.r];soc.bar();netWho();play(intro||'');}
 function play(intro){const d=G.d,S=A.S();if(d.end)return finish();
   if(d.turn===G.r){flash('Твій хід!');S.intro=intro;A.beginMine();}
   else{S.phase='net';A.draw();A.say(`${intro}<p class="dim">Хід суперника, випало ${d.d.join('-')}. Чекаю…</p>`);waitActs();}}
-function waitActs(){let sure=false;A.acts([['Здатися',e=>{if(!sure){sure=true;e.target.textContent='Точно здатися?';return;}const d=clean(G.d);d.seq++;d.end={w:1-G.r,m:false,r:true};G.d=d;keep();pub({g:d,s:'free'});finish();}]]);}
+function waitActs(){let sure=false;A.acts([['Поквапити',()=>soc.nudge()],['Здатися',e=>{if(!sure){sure=true;e.target.textContent='Точно здатися?';return;}const d=clean(G.d);d.seq++;d.end={w:1-G.r,m:false,r:true};G.d=d;keep();pub({g:d,s:'free'});finish();}]]);}
 async function show(prev,path){const id=A.bump(),d=G.d;if(path){A.setS(view(prev));A.draw();A.acts([]);A.say('<p class="dim">Суперник ходить…</p>');if(!await A.animate(path,false,id))return;}
   if(id!==A.run())return;A.setS(view(d));A.draw();beep(1);play(path?`<p>Суперник зіграв ${esc(C.notation(path,false))}.</p>`:'');}
 function commit(){const S=A.S(),d=clean(G.d),r=G.r;if(d.turn!==r)return;if(S.g.list.length>1)G.log.push({me:S.base,op:S.op.slice(),dice:S.dice,pl:S.me.slice()});
   d.p[r]=S.me.slice();d.seq++;if(S.me[0]===15)d.end={w:r,m:S.op[0]===0,r:false};else{d.turn=1-r;d.d=[A.die(),A.die()];}
   G.d=d;keep();pub({g:d,s:d.end?'free':'busy'});A.setS(view(d));A.draw();play('');}
-async function finish(){const id=A.bump(),d=G.d,won=d.end.w===G.r;beep(won?3:1);const S=view(d,{res:d.end.r,mars:d.end.m});A.setS(S);A.draw();A.acts([]);
+async function finish(){const id=A.bump(),d=G.d,won=d.end.w===G.r;count(won);beep(won?3:1);const S=view(d,{res:d.end.r,mars:d.end.m});A.setS(S);A.draw();A.acts([]);
   const L=G.log;for(let i=0;i<L.length;i++){A.say(`<div class="g">${won?'Перемога!':'Поразка'}${d.end.r&&won?' Суперник здався.':''}</div><p class="dim">Тренер розбирає твої ходи: ${i+1} з ${L.length}</p>`);await A.wait(0);if(id!==A.run())return;S.log.push(A.judge(L[i],S));}
   A.over(won);}
 function netWho(){const S=A.S();if(!S||S.mode!=='net'||!G)return;const e=$('#on');if(e)e.textContent=G.d.nm[1-G.r]+(G.d.end||mate()?'':state==='on'?' (не на сторінці)':' (немає зв’язку)');}
+/* ---- after the game: running score with this friend, rematch, chat ---- */
+const pal=()=>G.mate||'?';
+function count(won){const V=A.load('vs',{}),k=pal(),v=V[k]||{w:0,l:0,id:''};if(v.id===G.d.id)return;won?v.w++:v.l++;v.id=G.d.id;V[k]=v;A.save('vs',V);}
+function afterHtml(){const v=A.load('vs',{})[pal()]||{w:0,l:0};return `<p>Рахунок із суперником ${esc(G.d.nm[1-G.r])}: <b>${v.w}:${v.l}</b></p><div class="act" style="padding:0 0 8px"><button id="cht2">Чат<span id="bdg" hidden></span></button><button class="p" id="rem">Реванш</button></div>`;}
+function afterBind(){$('#cht2').onclick=soc.show;soc.badge();$('#rem').onclick=()=>{const p=mate();if(!p){soc.toast('Суперник уже вийшов. Поклич його ще раз.');return;}note='';inv={to:p.peer,id:rid()};pub({inv,n:nm(name)});lobby();};}
 /* ---- lobby ---- */
 function lobby(){if(relay)return lobby2();A.bump();A.setS(null);A.app.innerHTML=A.top('Гра онлайн',A.home)+`<div class="scroll">${G&&!G.d.end?`<button class="p" id="back2" style="width:100%;margin-bottom:16px">Повернутися до партії (${esc(G.d.nm[1-G.r])})</button>`:''}
   <label for="nick">Твоє ім’я в грі</label><input id="nick" maxlength="20" autocomplete="off">
@@ -484,13 +562,13 @@ function lobby2(){A.bump();A.setS(null);A.app.innerHTML=A.top('Гра онлай
   const ms2=t=>{note=t;lobbyList();};
   wait2();lobbyList();}
 /* ---- start ---- */
-const has=window.claude&&typeof claude.use==='function';if(!has&&window.mqtt&&window.__relay&&window.crypto&&crypto.subtle){relay=room=window.__relay(A.load,A.save);pub({v:1,n:nm(name),s:G&&!G.d.end?'busy':'free',g:G?G.d:null});relay.onState(g=>{if(G&&!G.d.end&&g&&g.id===G.d.id)receive(g);});room.onPeers(handle);room.onConnection(c=>{state=c?'on':'wait';refresh();});if(relay.parse(location.hash))setTimeout(()=>{lobby();},0);}
+const has=window.claude&&typeof claude.use==='function';if(!has&&window.mqtt&&window.__relay&&window.crypto&&crypto.subtle){relay=room=window.__relay(A.load,A.save);pub({v:1,n:nm(name),s:G&&!G.d.end?'busy':'free',g:G?G.d:null});relay.onState((g,c)=>{if(!G||!g||g.id!==G.d.id)return;if(!G.d.end)receive(g);soc.take(c);});room.onPeers(handle);room.onConnection(c=>{state=c?'on':'wait';refresh();});if(relay.parse(location.hash))setTimeout(()=>{lobby();},0);}
 else if(!has)state='off';
 else{claude.use('room').then(r=>{if(!r){state='off';refresh();return;}room=r;state='on';pub({v:1,n:nm(name),s:G&&!G.d.end?'busy':'free',inv:null,ans:null,g:G?G.d:null});const die=()=>{state='off';refresh();};
     r.onPeers(handle,die);r.onConnection(c=>{state=c?'on':'wait';refresh();},die);refresh();},()=>{state='off';refresh();});
   claude.use('mcp').then(m=>{mcp=m;const e=$('#ml');if(m&&e)e.hidden=false;},()=>{});}
 function refresh(){sig='';lobbyList();netWho();const h=$('#onl span');if(h)h.textContent=homeText();}
-return{has:has||!!relay,lobby,commit,homeText};
+return{has:has||!!relay,lobby,commit,homeText,afterHtml,afterBind,closeChat:soc.close};
 };
 </script><script>
 'use strict';
@@ -542,7 +620,7 @@ function diceSvg(d,left,mine){const dbl=d[0]===d[1],list=dbl?[d[0],d[0],d[0],d[0
 /* ---------- screens ---------- */
 function top(t,on){back=on;return `<div class="top"><button data-a="back" aria-label="Назад">←</button><div class="t">${t}</div></div>`;}
 const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f;};
-app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back)back();});
+app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back){online.closeChat();back();}});
 const wg=(v,i)=>`<i class="wg" style="--v:${Math.max(0,Math.min(1,v||0)).toFixed(3)};--c:var(--teal)"></i>`;
 let opened=false;
 function dayPuzzle(){const d=new Date(),n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY),k=TH[n%TH.length],L=BANK[k];return unpack(L[Math.floor(n/TH.length)%L.length],k);}
@@ -714,14 +792,14 @@ function over(won){const s=S,net=s.mode==='net';run++;if(!net)save('game',null);
   const g={},th={};for(const l of s.log){g[l.g]=(g[l.g]||0)+1;if(l.loss>=.05&&l.th)th[l.th]=(th[l.th]||0)+1;}
   const w=weak(th),worst=s.log.filter(l=>l.loss>=.05).sort((a,b)=>b.loss-a.loss).slice(0,5),c=s.curve.concat([won?1:0]);
   const line=c.map((v,i)=>`${i?'L':'M'}${(10+580*i/Math.max(1,c.length-1)).toFixed(1)} ${(150-140*v).toFixed(1)}`).join('');
-  function page(){run++;S=null;app.innerHTML=top('Розбір партії',home)+`<div class="scroll"><h1>${won?'Перемога':'Поразка'}${mars?' марсом':''}</h1>
+  function page(){run++;S=null;app.innerHTML=top('Розбір партії',home)+`<div class="scroll"><h1>${won?'Перемога':'Поразка'}${mars?' марсом':''}</h1>${net?online.afterHtml():''}
   <p>Точних ходів: ${acc(g)}% з ${s.log.length}, де був вибір.${s.log.length?` Середня втрата за хід: ${f3(s.log.reduce((t,l)=>t+l.loss,0)/s.log.length)}.`:''}</p>
   <h2>Твій шанс виграти впродовж партії</h2><svg viewBox="0 0 600 160" style="width:100%;display:block" role="img" aria-label="Графік шансу виграти"><path d="M10 80H590" stroke="#8fa886" stroke-width="2" stroke-dasharray="6 6"/><path d="M10 10H590M10 150H590" stroke="#8fa886" stroke-width="1"/><path d="${line}" fill="none" stroke="#a01c34" stroke-width="3.5" stroke-linejoin="round"/><text x="12" y="28" font-size="17" fill="#4f5644">100%</text><text x="12" y="98" font-size="17" fill="#4f5644">50%</text></svg>
   <h2>Якість ходів</h2><table>${Object.keys(GN).map(k=>`<tr><td>${GN[k]}</td><td>${g[k]||0}</td></tr>`).join('')}</table>
   ${w.length?`<h2>Головний урок партії</h2><p><b>${C.THEMES[w[0]]}.</b> ${C.ADVICE[w[0]]}</p>`:''}
   ${worst.length?`<h2>Ходи, які варто переграти</h2>${worst.map((l,i)=>`<button class="row" data-w="${i}"><span>${l.dice.join('-')}: ${l.mv}</span><span class="${l.loss>=.1?'bad':'warn'}">${C.grade(l.loss).name}</span></button>`).join('')}`:''}
   <button class="p" id="go" style="width:100%;margin-top:14px">${net?'До онлайн-гри':'Нова партія'}</button></div>`;
-    app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{position(worst[+b.dataset.w],'Момент із партії','again',page);});on('#go',net?online.lobby:newGame);}
+    app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{position(worst[+b.dataset.w],'Момент із партії','again',page);});on('#go',net?online.lobby:newGame);if(net)online.afterBind();}
   page();}
 /* ---------- puzzles & mistakes ---------- */
 function position(q,title,mode,ret){run++;S={mode,me:q.me.slice(),op:q.op.slice(),dice:q.dice.slice(),intro:'<p><b>Знайди найсильніший хід.</b></p>',win:null,first:true,ret,q};shell(title);back=ret||home;beginMine();}
@@ -742,7 +820,7 @@ async function puzzle(kind){if(kind){const q=pick(kind);q.kind=kind;q.ask=kind==
       if(t>=stop&&M.length>=5&&M[0].e-M[1].e>(n>12?.04:.07)&&Math.abs(M[0].e)<1.3){const D=E.rank(a,b,...d,{deep:true,width:5}).moves;
         if(D[0].e-D[1].e>(n>12?.04:.07)){return position({me:a,op:b,dice:d},'Задача','puzzle',training);}}
       let m=M[0],bv=-9;for(const x of M){const v=x.e+gauss()*.08;if(v>bv){bv=v;m=x;}}if(m.a[0]===15)break;const na=b;b=m.a;a=na;}}}
-window.onBack=()=>{if(back){back();return true;}return false;};
+window.onBack=()=>{if(online.closeChat())return true;if(back){back();return true;}return false;};
 const online=window.__online({S:()=>S,setS:v=>{S=v;},run:()=>run,bump:()=>++run,load,save,die,wait,app,top,home:()=>home(),shell,draw,say,acts,animate,beginMine,judge,over});
 window.__t={get S(){return S;},errs:()=>errs};
 home();

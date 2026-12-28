@@ -47,7 +47,7 @@ function diceSvg(d,left,mine){const dbl=d[0]===d[1],list=dbl?[d[0],d[0],d[0],d[0
 /* ---------- screens ---------- */
 function top(t,on){back=on;return `<div class="top"><button data-a="back" aria-label="Назад">←</button><div class="t">${t}</div></div>`;}
 const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f;};
-app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back)back();});
+app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back){online.closeChat();back();}});
 const wg=(v,i)=>`<i class="wg" style="--v:${Math.max(0,Math.min(1,v||0)).toFixed(3)};--c:var(--teal)"></i>`;
 let opened=false;
 function dayPuzzle(){const d=new Date(),n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY),k=TH[n%TH.length],L=BANK[k];return unpack(L[Math.floor(n/TH.length)%L.length],k);}
@@ -219,14 +219,14 @@ function over(won){const s=S,net=s.mode==='net';run++;if(!net)save('game',null);
   const g={},th={};for(const l of s.log){g[l.g]=(g[l.g]||0)+1;if(l.loss>=.05&&l.th)th[l.th]=(th[l.th]||0)+1;}
   const w=weak(th),worst=s.log.filter(l=>l.loss>=.05).sort((a,b)=>b.loss-a.loss).slice(0,5),c=s.curve.concat([won?1:0]);
   const line=c.map((v,i)=>`${i?'L':'M'}${(10+580*i/Math.max(1,c.length-1)).toFixed(1)} ${(150-140*v).toFixed(1)}`).join('');
-  function page(){run++;S=null;app.innerHTML=top('Розбір партії',home)+`<div class="scroll"><h1>${won?'Перемога':'Поразка'}${mars?' марсом':''}</h1>
+  function page(){run++;S=null;app.innerHTML=top('Розбір партії',home)+`<div class="scroll"><h1>${won?'Перемога':'Поразка'}${mars?' марсом':''}</h1>${net?online.afterHtml():''}
   <p>Точних ходів: ${acc(g)}% з ${s.log.length}, де був вибір.${s.log.length?` Середня втрата за хід: ${f3(s.log.reduce((t,l)=>t+l.loss,0)/s.log.length)}.`:''}</p>
   <h2>Твій шанс виграти впродовж партії</h2><svg viewBox="0 0 600 160" style="width:100%;display:block" role="img" aria-label="Графік шансу виграти"><path d="M10 80H590" stroke="#8fa886" stroke-width="2" stroke-dasharray="6 6"/><path d="M10 10H590M10 150H590" stroke="#8fa886" stroke-width="1"/><path d="${line}" fill="none" stroke="#a01c34" stroke-width="3.5" stroke-linejoin="round"/><text x="12" y="28" font-size="17" fill="#4f5644">100%</text><text x="12" y="98" font-size="17" fill="#4f5644">50%</text></svg>
   <h2>Якість ходів</h2><table>${Object.keys(GN).map(k=>`<tr><td>${GN[k]}</td><td>${g[k]||0}</td></tr>`).join('')}</table>
   ${w.length?`<h2>Головний урок партії</h2><p><b>${C.THEMES[w[0]]}.</b> ${C.ADVICE[w[0]]}</p>`:''}
   ${worst.length?`<h2>Ходи, які варто переграти</h2>${worst.map((l,i)=>`<button class="row" data-w="${i}"><span>${l.dice.join('-')}: ${l.mv}</span><span class="${l.loss>=.1?'bad':'warn'}">${C.grade(l.loss).name}</span></button>`).join('')}`:''}
   <button class="p" id="go" style="width:100%;margin-top:14px">${net?'До онлайн-гри':'Нова партія'}</button></div>`;
-    app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{position(worst[+b.dataset.w],'Момент із партії','again',page);});on('#go',net?online.lobby:newGame);}
+    app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{position(worst[+b.dataset.w],'Момент із партії','again',page);});on('#go',net?online.lobby:newGame);if(net)online.afterBind();}
   page();}
 /* ---------- puzzles & mistakes ---------- */
 function position(q,title,mode,ret){run++;S={mode,me:q.me.slice(),op:q.op.slice(),dice:q.dice.slice(),intro:'<p><b>Знайди найсильніший хід.</b></p>',win:null,first:true,ret,q};shell(title);back=ret||home;beginMine();}
@@ -247,7 +247,7 @@ async function puzzle(kind){if(kind){const q=pick(kind);q.kind=kind;q.ask=kind==
       if(t>=stop&&M.length>=5&&M[0].e-M[1].e>(n>12?.04:.07)&&Math.abs(M[0].e)<1.3){const D=E.rank(a,b,...d,{deep:true,width:5}).moves;
         if(D[0].e-D[1].e>(n>12?.04:.07)){return position({me:a,op:b,dice:d},'Задача','puzzle',training);}}
       let m=M[0],bv=-9;for(const x of M){const v=x.e+gauss()*.08;if(v>bv){bv=v;m=x;}}if(m.a[0]===15)break;const na=b;b=m.a;a=na;}}}
-window.onBack=()=>{if(back){back();return true;}return false;};
+window.onBack=()=>{if(online.closeChat())return true;if(back){back();return true;}return false;};
 const online=window.__online({S:()=>S,setS:v=>{S=v;},run:()=>run,bump:()=>++run,load,save,die,wait,app,top,home:()=>home(),shell,draw,say,acts,animate,beginMine,judge,over});
 window.__t={get S(){return S;},errs:()=>errs};
 home();

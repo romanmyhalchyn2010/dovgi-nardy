@@ -10,6 +10,7 @@ const pub=p=>{if(room)room.presence(p).catch(()=>{});};
 const keep=()=>A.save('net',G);
 let ac=null;addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}},{passive:true});
 function beep(n){try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=i%2?880:660;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2);}}catch(e){}try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}}
+const soc=window.__social({A,pub,beep:n=>beep(n),game:()=>G});
 const title=document.title;function flash(t){if(document.hidden)document.title=t;}document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=title;});
 /* ---- game state checks ---- */
 const arr=a=>Array.isArray(a)&&a.length===25&&a.every(n=>Number.isInteger(n)&&n>=0)&&a.reduce((x,y)=>x+y,0)===15;
@@ -20,7 +21,7 @@ const mate=()=>G&&others().find(p=>p.presence.g&&p.presence.g.id===G.d.id);
 function status(){return state==='wait'?'Підключаюся…':state==='off'?'Недоступно в цьому перегляді':others().length?`Зараз на сторінці: ${others().length}`:'Поки що тут лише ти';}
 /* ---- room events ---- */
 function handle(ch){peers=ch.peers;const m=peers.find(p=>p.sameTab);if(m)me=m.peer;
-  if(G&&!G.d.end){const p=mate();if(p)receive(p.presence.g);}
+  if(G){const p=mate();if(p){if(!G.d.end)receive(p.presence.g);soc.take(p.presence.c);}}
   if(inv){const p=others().find(p=>inv.to==='*'?p.presence.ans&&p.presence.ans.id===inv.id:p.peer===inv.to),a=p&&p.presence.ans;
     if(!p){if(known&&known.has(inv.to)){note='Гравець вийшов зі сторінки.';cancel();}}
     else if(a&&a.id===inv.id){if(a.ok&&sane(p.presence.g)&&p.presence.g.id===inv.id){const d=clean(p.presence.g);inv=null;begin(d,0,p.peer);}else if(!a.ok){note=`${nm(p.presence.n)} зараз не може грати.`;cancel();}}}
@@ -37,7 +38,7 @@ function openAsk(p,id){ask={peer:p.peer,id};beep(3);flash('Запит на гр�
   $('#yes').onclick=()=>{seen.add(id);closeAsk();inv=null;const s=()=>{const a=Array(25).fill(0);a[24]=15;return a;};
     const doc={id,seq:1,turn:A.die()%2,p:[s(),s()],d:[A.die(),A.die()],nm:[n,nm(name)],end:null};pub({ans:{id,ok:true},inv:null});begin(doc,1,p.peer);};$('#yes').focus();}
 function closeAsk(){ask=null;const e=$('#ask');if(e)e.remove();}
-function begin(d,r,mt){G={d,r,log:[],mate:mt};keep();pub({g:d,s:'busy',inv:null});beep(2);open(d.turn===r?'<p><b>Жереб: починаєш ти.</b></p>':'');}
+function begin(d,r,mt){G={d,r,log:[],mate:mt};keep();pub({g:d,s:'busy',inv:null});soc.close();soc.begin(d.id,mt);beep(2);open(d.turn===r?'<p><b>Жереб: починаєш ти.</b></p>':'');}
 function receive(x){if(!sane(x)||x.seq<=G.d.seq)return;const d=clean(x),o=G.d,r=G.r,q=1-r;let path=null;d.nm=o.nm;
   if(d.end&&d.end.r){if(d.end.w!==r)return;}
   else if(d.seq===o.seq+1){ // exactly one new move: it must be legal
@@ -50,20 +51,25 @@ function receive(x){if(!sane(x)||x.seq<=G.d.seq)return;const d=clean(x),o=G.d,r=
 function bad(){const c=$('#co');if(c&&A.S()&&A.S().mode==='net')A.say('<p class="warn">Суперник надіслав неможливий хід, тож я його не прийняв. Попроси його оновити сторінку.</p>');}
 /* ---- game screen ---- */
 function view(d,extra){const r=G.r;return Object.assign({mode:'net',me:d.p[r].slice(),op:d.p[1-r].slice(),dice:d.d.slice(),left:d.d[0]===d.d[1]?Array(4).fill(d.d[0]):d.d.slice(),turn:d.turn===r?'me':'op',phase:'net',win:null,intro:'',log:[],curve:[]},extra);}
-function open(intro){A.bump();A.setS(view(G.d));A.shell('Онлайн-партія');$('#on').textContent=G.d.nm[1-G.r];netWho();play(intro||'');}
+function open(intro){A.bump();A.setS(view(G.d));A.shell('Онлайн-партія');$('#on').textContent=G.d.nm[1-G.r];soc.bar();netWho();play(intro||'');}
 function play(intro){const d=G.d,S=A.S();if(d.end)return finish();
   if(d.turn===G.r){flash('Твій хід!');S.intro=intro;A.beginMine();}
   else{S.phase='net';A.draw();A.say(`${intro}<p class="dim">Хід суперника, випало ${d.d.join('-')}. Чекаю…</p>`);waitActs();}}
-function waitActs(){let sure=false;A.acts([['Здатися',e=>{if(!sure){sure=true;e.target.textContent='Точно здатися?';return;}const d=clean(G.d);d.seq++;d.end={w:1-G.r,m:false,r:true};G.d=d;keep();pub({g:d,s:'free'});finish();}]]);}
+function waitActs(){let sure=false;A.acts([['Поквапити',()=>soc.nudge()],['Здатися',e=>{if(!sure){sure=true;e.target.textContent='Точно здатися?';return;}const d=clean(G.d);d.seq++;d.end={w:1-G.r,m:false,r:true};G.d=d;keep();pub({g:d,s:'free'});finish();}]]);}
 async function show(prev,path){const id=A.bump(),d=G.d;if(path){A.setS(view(prev));A.draw();A.acts([]);A.say('<p class="dim">Суперник ходить…</p>');if(!await A.animate(path,false,id))return;}
   if(id!==A.run())return;A.setS(view(d));A.draw();beep(1);play(path?`<p>Суперник зіграв ${esc(C.notation(path,false))}.</p>`:'');}
 function commit(){const S=A.S(),d=clean(G.d),r=G.r;if(d.turn!==r)return;if(S.g.list.length>1)G.log.push({me:S.base,op:S.op.slice(),dice:S.dice,pl:S.me.slice()});
   d.p[r]=S.me.slice();d.seq++;if(S.me[0]===15)d.end={w:r,m:S.op[0]===0,r:false};else{d.turn=1-r;d.d=[A.die(),A.die()];}
   G.d=d;keep();pub({g:d,s:d.end?'free':'busy'});A.setS(view(d));A.draw();play('');}
-async function finish(){const id=A.bump(),d=G.d,won=d.end.w===G.r;beep(won?3:1);const S=view(d,{res:d.end.r,mars:d.end.m});A.setS(S);A.draw();A.acts([]);
+async function finish(){const id=A.bump(),d=G.d,won=d.end.w===G.r;count(won);beep(won?3:1);const S=view(d,{res:d.end.r,mars:d.end.m});A.setS(S);A.draw();A.acts([]);
   const L=G.log;for(let i=0;i<L.length;i++){A.say(`<div class="g">${won?'Перемога!':'Поразка'}${d.end.r&&won?' Суперник здався.':''}</div><p class="dim">Тренер розбирає твої ходи: ${i+1} з ${L.length}</p>`);await A.wait(0);if(id!==A.run())return;S.log.push(A.judge(L[i],S));}
   A.over(won);}
 function netWho(){const S=A.S();if(!S||S.mode!=='net'||!G)return;const e=$('#on');if(e)e.textContent=G.d.nm[1-G.r]+(G.d.end||mate()?'':state==='on'?' (не на сторінці)':' (немає зв’язку)');}
+/* ---- after the game: running score with this friend, rematch, chat ---- */
+const pal=()=>G.mate||'?';
+function count(won){const V=A.load('vs',{}),k=pal(),v=V[k]||{w:0,l:0,id:''};if(v.id===G.d.id)return;won?v.w++:v.l++;v.id=G.d.id;V[k]=v;A.save('vs',V);}
+function afterHtml(){const v=A.load('vs',{})[pal()]||{w:0,l:0};return `<p>Рахунок із суперником ${esc(G.d.nm[1-G.r])}: <b>${v.w}:${v.l}</b></p><div class="act" style="padding:0 0 8px"><button id="cht2">Чат<span id="bdg" hidden></span></button><button class="p" id="rem">Реванш</button></div>`;}
+function afterBind(){$('#cht2').onclick=soc.show;soc.badge();$('#rem').onclick=()=>{const p=mate();if(!p){soc.toast('Суперник уже вийшов. Поклич його ще раз.');return;}note='';inv={to:p.peer,id:rid()};pub({inv,n:nm(name)});lobby();};}
 /* ---- lobby ---- */
 function lobby(){if(relay)return lobby2();A.bump();A.setS(null);A.app.innerHTML=A.top('Гра онлайн',A.home)+`<div class="scroll">${G&&!G.d.end?`<button class="p" id="back2" style="width:100%;margin-bottom:16px">Повернутися до партії (${esc(G.d.nm[1-G.r])})</button>`:''}
   <label for="nick">Твоє ім’я в грі</label><input id="nick" maxlength="20" autocomplete="off">
@@ -99,11 +105,11 @@ function lobby2(){A.bump();A.setS(null);A.app.innerHTML=A.top('Гра онлай
   const ms2=t=>{note=t;lobbyList();};
   wait2();lobbyList();}
 /* ---- start ---- */
-const has=window.claude&&typeof claude.use==='function';if(!has&&window.mqtt&&window.__relay&&window.crypto&&crypto.subtle){relay=room=window.__relay(A.load,A.save);pub({v:1,n:nm(name),s:G&&!G.d.end?'busy':'free',g:G?G.d:null});relay.onState(g=>{if(G&&!G.d.end&&g&&g.id===G.d.id)receive(g);});room.onPeers(handle);room.onConnection(c=>{state=c?'on':'wait';refresh();});if(relay.parse(location.hash))setTimeout(()=>{lobby();},0);}
+const has=window.claude&&typeof claude.use==='function';if(!has&&window.mqtt&&window.__relay&&window.crypto&&crypto.subtle){relay=room=window.__relay(A.load,A.save);pub({v:1,n:nm(name),s:G&&!G.d.end?'busy':'free',g:G?G.d:null});relay.onState((g,c)=>{if(!G||!g||g.id!==G.d.id)return;if(!G.d.end)receive(g);soc.take(c);});room.onPeers(handle);room.onConnection(c=>{state=c?'on':'wait';refresh();});if(relay.parse(location.hash))setTimeout(()=>{lobby();},0);}
 else if(!has)state='off';
 else{claude.use('room').then(r=>{if(!r){state='off';refresh();return;}room=r;state='on';pub({v:1,n:nm(name),s:G&&!G.d.end?'busy':'free',inv:null,ans:null,g:G?G.d:null});const die=()=>{state='off';refresh();};
     r.onPeers(handle,die);r.onConnection(c=>{state=c?'on':'wait';refresh();},die);refresh();},()=>{state='off';refresh();});
   claude.use('mcp').then(m=>{mcp=m;const e=$('#ml');if(m&&e)e.hidden=false;},()=>{});}
 function refresh(){sig='';lobbyList();netWho();const h=$('#onl span');if(h)h.textContent=homeText();}
-return{has:has||!!relay,lobby,commit,homeText};
+return{has:has||!!relay,lobby,commit,homeText,afterHtml,afterBind,closeChat:soc.close};
 };

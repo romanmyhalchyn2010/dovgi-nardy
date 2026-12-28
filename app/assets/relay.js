@@ -14,8 +14,8 @@ async function setup(){const h=async s=>new Uint8Array(await crypto.subtle.diges
 async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o)))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r;}
 async function unseal(b){const u=new Uint8Array(b);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))));}
 function tell(){const L=[{peer:me,sameTab:true,isMe:true,kind:'viewer',presence:pres}];for(const [id,p] of peers)if([...p.on].some(([,at])=>Date.now()-at<75000))L.push({peer:id,sameTab:false,isMe:false,kind:'viewer',presence:p.o});onP({peers:L});}
-// presence goes to p/<me>; the newest game also stays in s/<me>, so a move waits for a player who is away
-function send(){const g=gen,o={t:Date.now(),o:pres};chain=chain.then(async()=>{if(g!==gen)return;const x=await seal(o),s=pres.g?await seal({t:o.t,o:pres.g}):null;for(const c of cl)if(c.connected){c.publish(base+'p/'+me,x,{retain:true});if(s)c.publish(base+'s/'+me,s,{retain:true});}}).catch(()=>{});return chain;}
+// presence goes to p/<me>; the newest game and chat also stay in s/<me>, so they wait for a player who is away
+function send(){const g=gen,o={t:Date.now(),o:pres};chain=chain.then(async()=>{if(g!==gen)return;const x=await seal(o),s=pres.g?await seal({t:o.t,o:pres.g,c:pres.c}):null;for(const c of cl)if(c.connected){c.publish(base+'p/'+me,x,{retain:true});if(s)c.publish(base+'s/'+me,s,{retain:true});}}).catch(()=>{});return chain;}
 function got(u,id,m,at){const p=peers.get(id)||{t:0,on:new Map(),o:null};if(m.t<p.t)return;p.on.set(u,at);const fresh=m.t>p.t;p.t=m.t;p.o=m.o;peers.set(id,p);if(fresh)tell();}
 function conn(){const u=cl.some(c=>c.connected);if(u!==up){up=u;onC(u);}}
 async function start(){const g=++gen;peers.clear();await setup();if(g!==gen)return;
@@ -25,7 +25,7 @@ async function start(){const g=++gen;peers.clear();await setup();if(g!==gen)retu
     c.on('message',async(t,b)=>{if(g!==gen||!t.startsWith(base))return;const kind=t.substr(base.length,1),id=t.slice(base.length+2);if(id===me)return;
       if(!b.length){const p=peers.get(id);if(p){p.on.delete(u);tell();}return;}
       let m;try{m=await unseal(b);}catch(e){return;}if(g!==gen||!m||typeof m.t!=='number'||!m.o)return;
-      if(kind==='s')return onS(m.o);
+      if(kind==='s')return onS(m.o,m.c);
       got(u,id,m,Date.now());});
     return c;});
   clearInterval(timer);timer=setInterval(()=>{if(pres.v)send();tell();},25000);}
