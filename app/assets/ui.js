@@ -51,6 +51,13 @@ app.addEventListener('click',e=>{if(e.target.closest('[data-a=back]')&&back){whi
 const wg=(v,i)=>`<i class="wg" style="--v:${Math.max(0,Math.min(1,v||0)).toFixed(3)};--c:var(--teal)"></i>`;
 let opened=false;
 function dayPuzzle(){const d=new Date(),n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY),k=TH[n%TH.length],L=BANK[k];return unpack(L[Math.floor(n/TH.length)%L.length],k);}
+/* move analysis in games against the bot: after every move, after the game, or off */
+const AN=[['Після кожного ходу','Після твого ходу тренер одразу показує оцінку й кращий варіант.'],['Після партії','Під час гри жодних оцінок. Повний розбір буде, коли партія закінчиться.'],['Вимкнено','Просто гра. Наприкінці розбір можна відкрити кнопкою, якщо захочеш.']],an=()=>AN[cfg.an]?cfg.an:0;
+function setAn(i){cfg.an=i;save('cfg',cfg);if(S&&S.mode==='game'&&i){S.win=null;const m=$('#mi');if(m&&S.phase!=='show')m.textContent=m.textContent.replace(/^Шанс[^,]*, до/,'До');}}
+function askAn(){if($('#anq'))return;const d=document.createElement('div');d.id='anq';d.setAttribute('role','dialog');d.setAttribute('aria-label','Аналіз ходів');
+  d.innerHTML=`<div><h2 style="margin-top:0">Аналіз ходів</h2>${AN.map((x,i)=>`<button class="row" data-an="${i}" aria-pressed="${i===an()}"><span><b>${x[0]}</b><br><span class="sm">${x[1]}</span></span></button>`).join('')}</div>`;
+  d.onclick=e=>{const b=e.target.closest('[data-an]');if(b)setAn(+b.dataset.an);if(b||e.target===d)d.remove();};d.onkeydown=e=>{if(e.key==='Escape')d.remove();};document.body.appendChild(d);d.querySelector('[aria-pressed=true]').focus();}
+function anBtn(){const t=$('.game .top');if(!t)return;const b=document.createElement('button');b.id='anb';b.textContent='Аналіз';b.onclick=askAn;t.appendChild(b);}
 function home(){run++;S=null;back=null;const g=load('game',null),q=g||dayPuzzle(),P=planNow(),rd=load('read',[]).length,first=!opened;opened=true;
   const pv=(Math.min(plan.rep,P.need)+Math.min(plan.pz,5)+Math.min(plan.g,1))/(P.need+6);
   app.innerHTML=`<div class="scroll home"><div class="menu"><h1>Довгі нарди</h1>
@@ -62,10 +69,11 @@ function home(){run++;S=null;back=null;const g=load('game',null),q=g||dayPuzzle(
   <button class="w" id="er"><b>Мої помилки</b><span>${errs.length?`На сьогодні ${dueErrs().length}, усього ${errs.length}`:'Поки порожньо'}</span>${wg(errs.length?1-dueErrs().length/errs.length:0,0)}</button>
   <button class="w" id="le"><b>Правила й статті</b><span>Прочитано ${rd} з ${ARTICLES.length}</span>${wg(rd/ARTICLES.length,1)}</button>
   <button class="w" id="st"><b>Мій прогрес</b><span>${stat.moves?`Точних ходів: ${acc(stat.g)}%`:'З’явиться після першої партії'}</span>${wg(acc(stat.g)/100,0)}</button>
+  <h2>Аналіз ходів у грі з ботом</h2><div class="seg">${AN.map((x,i)=>`<button data-an="${i}" aria-pressed="${i===an()}">${x[0]}</button>`).join('')}</div><p class="dim sm" style="margin-top:10px">${AN[an()][1]}</p>
   <h2>Рівень суперника</h2><div class="seg">${LV.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===cfg.level}">${l.n}</button>`).join('')}</div>
   <p class="dim sm" style="margin-top:10px">${LV[cfg.level].max?'Бот прораховує всі кидки: твою відповідь і свій наступний хід, а знімання шашок грає за точною таблицею. Кубики чесні, тож виграти можна, але дуже важко. Над ходом може думати кілька секунд.':'Аналіз однаковий на всіх рівнях, рівень змінює лише гру суперника.'}</p></div></div>`;
   on('#day',()=>{const z=dayPuzzle();z.kind='mix';position(z,'Задача дня','puzzle',home);});
-  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{cfg.level=+b.dataset.l;save('cfg',cfg);const y=$('.scroll').scrollTop;home();$('.scroll').scrollTop=y;});
+  app.querySelectorAll('[data-l],[data-an]').forEach(b=>b.onclick=()=>{if(b.dataset.an)setAn(+b.dataset.an);else cfg.level=+b.dataset.l;save('cfg',cfg);const y=$('.scroll').scrollTop;home();$('.scroll').scrollTop=y;});
   on('#res',()=>resume(g));on('#new',()=>{if(g&&!$('#new').dataset.ok){$('#new').dataset.ok=1;$('#new').querySelector('span').textContent='Поточна партія з тренером зникне. Натисни ще раз, щоб почати';return;}newGame();});
   on('#onl',()=>online.lobby());on('#dy',dayPlan);on('#pz',training);on('#er',()=>errs.length?review():errEmpty());on('#le',library);on('#st',progress);}
 function errEmpty(){app.innerHTML=top('Мої помилки',home)+'<div class="scroll"><p>Тут з’являться позиції з партій, у яких був значно кращий хід. Їх можна буде переграти, доки не знайдеш правильний хід.</p><button class="p" id="go">Почати партію</button></div>';on('#go',newGame);}
@@ -139,7 +147,7 @@ async function animate(path,mine,id){const side=mine?'me':'op',quick=matchMedia(
 function beginMine(){const s=S;s.turn='me';s.base=s.me.slice();s.left=s.dice[0]===s.dice[1]?Array(4).fill(s.dice[0]):s.dice.slice();s.total=s.left.length;
   s.g=E.gen(s.me,s.op,...s.dice);s.fin=E.finalsOf(s.g,s.total);s.hist=[];s.sel=null;s.hint=0;s.R=null;s.phase='move';s.arrows=null;
   if(s.mode==='game')persist();refresh();}
-function persist(){save('game',{me:S.base||S.me,op:S.op,dice:S.dice,log:S.log,level:S.level,win:S.win,retry:S.retry,curve:S.curve});}
+function persist(){save('game',{me:S.base||S.me,op:S.op,dice:S.dice,log:S.log,level:S.level,win:S.win,retry:S.retry,curve:S.curve,raw:S.raw});}
 function refresh(){const s=S;s.st=s.g.n?E.steps(s.me,s.op,s.left,s.base[24],s.g.lim,s.fin):[];const done=!s.st.length;
   const can=new Set(s.st.map(x=>x.p));if(s.sel&&!can.has(s.sel))s.sel=null;
   s.dest=s.sel?dests(s.sel):null;draw({can,sel:s.sel,dest:s.dest,arrows:s.arrows});
@@ -166,7 +174,8 @@ async function hint(){const s=S,id=run;s.hint++;s.phase='think';acts([]);say('<p
   else{s.arrows=b.path;say(`<p><b>Я б зіграв ${C.notation(b.path,true)}.</b></p>${w.length?`<p class="dim sm">Порівняно із середнім за силою ходом:</p><ul>${w.slice(0,2).map(x=>`<li>${x.t}</li>`).join('')}</ul>`:''}`);s.hint=2;}
   refresh();}
 async function finishMine(){const s=S,id=run;if(s.mode==='net')return online.commit();s.phase='think';s.sel=null;s.dest=null;s.arrows=null;const played=s.me.slice();draw();acts([]);
-  if(s.g.list.length<2){s.win=E.after(s.me,s.op)[0];if(s.mode!=='game')return;s.curve.push(s.win);return nextTurn();}
+  if(s.g.list.length<2){const v=E.after(s.me,s.op)[0];s.win=an()?null:v;if(s.mode!=='game')return;s.curve.push(v);return nextTurn();}
+  if(s.mode==='game'&&an()){if(!s.retry)(s.raw=s.raw||[]).push({me:s.base,op:s.op.slice(),dice:s.dice,pl:played});s.retry=false;s.intro='';s.win=null;s.curve.push(E.after(played,s.op)[0]);return nextTurn();}
   say('<p class="dim">Аналізую хід…</p>');await wait(40);if(id!==run)return;
   const RR=E.rank(s.base,s.op,...s.dice,{deep:true,width:5,must:played}).moves,k=E.key(played),best=RR[0],mine=RR.find(m=>E.key(m.a)===k);
   // moves that share the top score are equally good
@@ -197,36 +206,41 @@ async function finishMine(){const s=S,id=run;if(s.mode==='net')return online.com
   else puzzleDone(loss,mine===best,show,again);}
 /* ---------- game loop ---------- */
 async function newGame(){run++;const id=run;if(LV[cfg.level].max)Master.prepare();save('game',null);S={mode:'game',me:start(),op:start(),log:[],curve:[],level:cfg.level,turn:'op',dice:null,left:null,intro:''};
-  shell(`Партія, ${LV[cfg.level].n}`);let a,b;do{a=die();b=die();}while(a===b);S.phase='wait';draw();say(`<p>Жереб: у тебе ${a}, у мене ${b}. ${a>b?'Починаєш ти.':'Починаю я.'}</p>`);acts([[a>b?'Кинути кубики':'Далі',()=>{if(id===run)a>b?rollMine():botTurn();},1]]);}
-function resume(g){run++;S=Object.assign({mode:'game',intro:''},g);S.curve=S.curve||[];cfg.level=S.level;save('cfg',cfg);if(LV[S.level].max)Master.prepare();shell(`Партія, ${LV[S.level].n}`);beginMine();}
+  shell(`Партія, ${LV[cfg.level].n}`);anBtn();let a,b;do{a=die();b=die();}while(a===b);S.phase='wait';draw();say(`<p>Жереб: у тебе ${a}, у мене ${b}. ${a>b?'Починаєш ти.':'Починаю я.'}</p>`);acts([[a>b?'Кинути кубики':'Далі',()=>{if(id===run)a>b?rollMine():botTurn();},1]]);}
+function resume(g){run++;S=Object.assign({mode:'game',intro:''},g);S.curve=S.curve||[];cfg.level=S.level;save('cfg',cfg);if(LV[S.level].max)Master.prepare();shell(`Партія, ${LV[S.level].n}`);anBtn();if(an())S.win=null;beginMine();}
 function rollMine(){S.dice=[die(),die()];S.retry=false;beginMine();}
-function nextTurn(){if(S.me[0]===15)return over(true);botTurn();}
+function nextTurn(){if(S.me[0]===15)return ended(true);botTurn();}
 async function botTurn(){const s=S,id=run,L=LV[s.level];s.turn='op';s.phase='bot';s.arrows=null;s.dice=[die(),die()];s.left=s.dice[0]===s.dice[1]?Array(4).fill(s.dice[0]):s.dice.slice();
   draw();acts([]);say(`<p class="dim">Мій кидок: ${s.dice.join('-')}. Думаю…</p>`);await wait(500);if(id!==run)return;
   let r,m;if(L.max){r=m=await Master.best(s.op,s.me,...s.dice);if(id!==run)return;}else{r=E.rank(s.op,s.me,...s.dice,{deep:!!L.deep,width:4});m=r.moves[0];}
   if(L.noise){let bv=-9;for(const x of r.moves){const v=x.e+gauss()*L.noise;if(v>bv){bv=v;m=x;}}}
   if(!r.n){s.intro=`<p>У мене ${s.dice.join('-')}, і ходу немає.</p>`;say(s.intro);await wait(900);if(id!==run)return;}
   else{const was=E.traits(s.op,s.me);const mv=m.path;if(!await animate(mv,false,id))return;const now=E.traits(s.op,s.me);
-    let c='';if(now.prime>=4&&now.prime>was.prime)c=` Тепер перед твоїми шашками ${now.prime} моїх пунктів поспіль, стережися великих чисел.`;
+    let c='';if(an());else if(now.prime>=4&&now.prime>was.prime)c=` Тепер перед твоїми шашками ${now.prime} моїх пунктів поспіль, стережися великих чисел.`;
     else if(now.oppLost-was.oppLost>.8)c=' Цим ходом я забираю в тебе частину чисел.';else if(now.off>was.off&&was.off===0)c=' Я почав знімати шашки, тож марсу мені вже не буде.';
     s.intro=`<p>Мій хід ${C.notation(mv,false)}.${c}</p>`;}
-  s.win=s.op[0]===15?0:E.net(s.me,s.op)[0];if(s.op[0]===15)return over(false);await wait(250);if(id===run)rollMine();}
+  s.win=an()?null:s.op[0]===15?0:E.net(s.me,s.op)[0];if(s.op[0]===15)return ended(false);await wait(250);if(id===run)rollMine();}
 /* score one finished move of an online game, after the game */
 function judge(m,s){const L=E.rank(m.me,m.op,...m.dice,{deep:true,width:4,must:m.pl}).moves,k=E.key(m.pl),x=L.find(q=>E.key(q.a)===k),b=L[0],loss=Math.max(0,b.e-x.e),w=x===b?[]:C.compare(b.a,x.a,m.op,b.o,x.o);s.curve.push(x.o[0]);
   if(loss>=.1)addErr(m,loss,w.length?w[0].th:null);
   return{me:m.me,op:m.op,dice:m.dice,loss,g:C.grade(loss).id,th:w.length?w[0].th:null,mv:C.notation(x.path,true)};}
-function over(won){const s=S,net=s.mode==='net';run++;if(!net)save('game',null);const mars=net?s.mars:won?s.op[0]===0:s.me[0]===0;{const n=s.log.length;if(n){stat.hist.push({t:Date.now(),l:s.log.reduce((t,l)=>t+l.loss,0),n});if(stat.hist.length>200)stat.hist.shift();}}planAdd('g');stat.games++;if(won){stat.wins++;if(mars)stat.mars++;}save('stat',stat);
+/* moves kept without a grade are judged here, in one go */
+async function judgeRaw(s,id,show){while(s.raw&&s.raw.length){show(s.raw.length);await wait(0);if(id!==run)return false;const l=judge(s.raw.shift(),{curve:[]});s.log.push(l);
+    stat.moves++;stat.loss+=l.loss;stat.g[l.g]=(stat.g[l.g]||0)+1;if(l.loss>=.05&&l.th)stat.th[l.th]=(stat.th[l.th]||0)+1;}save('stat',stat);return true;}
+async function ended(won){const s=S,id=run;s.phase='end';if(!an()||an()===1){if(s.raw&&s.raw.length){save('game',null);acts([]);const n=s.raw.length;if(!await judgeRaw(s,id,k=>say(`<div class="g">${won?'Перемога!':'Поразка'}</div><p class="dim">Розбираю твої ходи: ${n-k+1} з ${n}</p>`)))return;}}over(won);}
+function over(won){const s=S,net=s.mode==='net';run++;if(!net)save('game',null);const mars=net?s.mars:won?s.op[0]===0:s.me[0]===0;const hist=()=>{const n=s.log.length;if(n){stat.hist.push({t:Date.now(),l:s.log.reduce((t,l)=>t+l.loss,0),n});if(stat.hist.length>200)stat.hist.shift();}return n;};const had=hist();planAdd('g');stat.games++;if(won){stat.wins++;if(mars)stat.mars++;}save('stat',stat);
+  function page(){run++;S=null;const left=(s.raw||[]).length;
   const g={},th={};for(const l of s.log){g[l.g]=(g[l.g]||0)+1;if(l.loss>=.05&&l.th)th[l.th]=(th[l.th]||0)+1;}
   const w=weak(th),worst=s.log.filter(l=>l.loss>=.05).sort((a,b)=>b.loss-a.loss).slice(0,5),c=s.curve.concat([won?1:0]);
   const line=c.map((v,i)=>`${i?'L':'M'}${(10+580*i/Math.max(1,c.length-1)).toFixed(1)} ${(150-140*v).toFixed(1)}`).join('');
-  function page(){run++;S=null;app.innerHTML=top('Розбір партії',home)+`<div class="scroll"><h1>${won?'Перемога':'Поразка'}${mars?' марсом':''}</h1>${net?online.afterHtml():''}
+  const deep=net||s.log.length>0;app.innerHTML=top(deep?'Розбір партії':'Партію закінчено',home)+`<div class="scroll"><h1>${won?'Перемога':'Поразка'}${mars?' марсом':''}</h1>${net?online.afterHtml():''}${left?`<p>${s.log.length?`Без розбору лишилося ходів: ${left}.`:'Аналіз був вимкнений.'}</p><button id="rz" style="width:100%;margin-bottom:8px">Розібрати партію</button>`:!deep?'<p>У цій партії не було ходів для розбору.</p>':''}${deep?`
   <p>Точних ходів: ${acc(g)}% з ${s.log.length}, де був вибір.${s.log.length?` Середня втрата за хід: ${f3(s.log.reduce((t,l)=>t+l.loss,0)/s.log.length)}.`:''}</p>
   <h2>Твій шанс виграти впродовж партії</h2><svg viewBox="0 0 600 160" style="width:100%;display:block" role="img" aria-label="Графік шансу виграти"><path d="M10 80H590" stroke="#8fa886" stroke-width="2" stroke-dasharray="6 6"/><path d="M10 10H590M10 150H590" stroke="#8fa886" stroke-width="1"/><path d="${line}" fill="none" stroke="#a01c34" stroke-width="3.5" stroke-linejoin="round"/><text x="12" y="28" font-size="17" fill="#4f5644">100%</text><text x="12" y="98" font-size="17" fill="#4f5644">50%</text></svg>
   <h2>Якість ходів</h2><table>${Object.keys(GN).map(k=>`<tr><td>${GN[k]}</td><td>${g[k]||0}</td></tr>`).join('')}</table>
   ${w.length?`<h2>Головний урок партії</h2><p><b>${C.THEMES[w[0]]}.</b> ${C.ADVICE[w[0]]}</p>`:''}
-  ${worst.length?`<h2>Ходи, які варто переграти</h2>${worst.map((l,i)=>`<button class="row" data-w="${i}"><span>${l.dice.join('-')}: ${l.mv}</span><span class="${l.loss>=.1?'bad':'warn'}">${C.grade(l.loss).name}</span></button>`).join('')}`:''}
+  ${worst.length?`<h2>Ходи, які варто переграти</h2>${worst.map((l,i)=>`<button class="row" data-w="${i}"><span>${l.dice.join('-')}: ${l.mv}</span><span class="${l.loss>=.1?'bad':'warn'}">${C.grade(l.loss).name}</span></button>`).join('')}`:''}`:''}
   <button class="p" id="go" style="width:100%;margin-top:14px">${net?'До онлайн-гри':'Нова партія'}</button></div>`;
-    app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{position(worst[+b.dataset.w],'Момент із партії','again',page);});on('#go',net?online.lobby:newGame);if(net)online.afterBind();}
+    app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{position(worst[+b.dataset.w],'Момент із партії','again',page);});on('#go',net?online.lobby:newGame);if(net)online.afterBind();on('#rz',async()=>{const id=++run,b=$('#rz'),n=s.raw.length;b.disabled=true;if(!await judgeRaw(s,id,k=>{b.textContent=`Розбираю: ${n-k+1} з ${n}`;}))return;if(had)stat.hist.pop();hist();save('stat',stat);page();});}
   page();}
 /* ---------- puzzles & mistakes ---------- */
 function position(q,title,mode,ret){run++;S={mode,me:q.me.slice(),op:q.op.slice(),dice:q.dice.slice(),intro:'<p><b>Знайди найсильніший хід.</b></p>',win:null,first:true,ret,q};shell(title);back=ret||home;beginMine();}
@@ -247,7 +261,7 @@ async function puzzle(kind){if(kind){const q=pick(kind);q.kind=kind;q.ask=kind==
       if(t>=stop&&M.length>=5&&M[0].e-M[1].e>(n>12?.04:.07)&&Math.abs(M[0].e)<1.3){const D=E.rank(a,b,...d,{deep:true,width:5}).moves;
         if(D[0].e-D[1].e>(n>12?.04:.07)){return position({me:a,op:b,dice:d},'Задача','puzzle',training);}}
       let m=M[0],bv=-9;for(const x of M){const v=x.e+gauss()*.08;if(v>bv){bv=v;m=x;}}if(m.a[0]===15)break;const na=b;b=m.a;a=na;}}}
-window.onBack=()=>{if(online.closeChat())return true;if(back){back();return true;}return false;};
+window.onBack=()=>{const q=$('#anq');if(q){q.remove();return true;}if(online.closeChat())return true;if(back){back();return true;}return false;};
 const online=window.__online({S:()=>S,setS:v=>{S=v;},run:()=>run,bump:()=>++run,load,save,die,wait,app,top,home:()=>home(),shell,draw,say,acts,animate,beginMine,judge,over});
 window.__t={get S(){return S;},errs:()=>errs};
 home();
