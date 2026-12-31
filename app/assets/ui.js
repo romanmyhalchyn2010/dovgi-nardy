@@ -15,35 +15,36 @@ let done=new Set(load('solved',[])),plan=load('plan',{});
 function planNow(){if(plan.d!==today())plan={d:today(),rep:0,pz:0,g:0,full:false,str:plan.full&&plan.d===inDays(-1)?plan.str:0};const need=Math.min(3,plan.rep+dueErrs().length);const ok=plan.rep>=need&&plan.pz>=5&&plan.g>=1;if(ok&&!plan.full){plan.full=true;plan.str=(plan.str||0)+1;save('plan',plan);}return{need,ok};}
 function planAdd(k){planNow();plan[k]++;planNow();save('plan',plan);}
 let S=null,run=0,back=null;         // S: current session; run: cancels stale async work
-new MutationObserver(()=>app.classList.toggle('wide',!!app.querySelector('.game,.home'))).observe(app,{childList:true});
+new MutationObserver(()=>{app.classList.toggle('wide',!!app.querySelector('.game,.home'));NY.snow();}).observe(app,{childList:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const die=()=>{const u=new Uint8Array(1);do crypto.getRandomValues(u);while(u[0]>=252);return 1+u[0]%6;};
 const start=()=>{const a=Array(25).fill(0);a[24]=15;return a;};
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+const NY=window.NewYear(()=>cfg,()=>save('cfg',cfg),t=>online.toast(t));let K=NY.apply();
 /* ---------- board ---------- */
 const X0=36,CW=69,BAR=34,TR=X0+12*CW+BAR,TOP=38,BOT=862,R=32;
 const colX=p=>{const i=p>12?p-13:12-p;return X0+i*CW+CW/2+(i>5?BAR:0);};
 const cy=(p,i,n)=>{const s=Math.min(62,290/Math.max(1,n-1));return p>12?TOP+R+2+i*s:BOT-R-2-i*s;};
-function ck(x,y,mine,ex){return `<circle class="ck" cx="${x}" cy="${y}" r="${R-2}" fill="${mine?'#fbfaf3':'#7c2f3c'}" stroke="${mine?'#8b9e82':'#cfe0c4'}" stroke-width="2" ${ex||''}/>`;}
-function boardSvg(me,op,o){o=o||{};let h=`<rect width="1000" height="900" fill="#cfe0c4"/><rect x="${X0}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#c5d8b9"/><rect x="${X0+6*CW+BAR}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="#c5d8b9"/>`;
+function ck(x,y,mine,ex){return `<circle class="ck" cx="${x}" cy="${y}" r="${R-2}" fill="${mine?K.mine:K.op}" stroke="${mine?K.mineS:K.opS}" stroke-width="2" ${ex||''}/>${mine?'':NY.leaf(x,y)}`;}
+function boardSvg(me,op,o){o=o||{};let h=`<rect width="1000" height="900" fill="${K.page}"/><rect x="${X0}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="${K.field}"/><rect x="${X0+6*CW+BAR}" y="${TOP}" width="${6*CW}" height="${BOT-TOP}" fill="${K.field}"/>`;
   const hl=new Set(o.hl||[]);
-  for(let p=1;p<=24;p++){const x=colX(p),t=p>12;h+=`<path class="pt ${t?'up':'dn'}" style="--i:${t?p-13:12-p}" d="M${x-CW/2+3} ${t?TOP:BOT}h${CW-6}L${x} ${t?TOP+320:BOT-320}Z" fill="${hl.has(p)?'#7fb5a8':'#b3caa6'}"/><text x="${x}" y="${t?28:891}" text-anchor="middle" font-size="25" fill="#5a6650">${p}</text>`;}
-  h+=`<rect x="${TR+10}" y="${TOP}" width="${1000-TR-22}" height="380" rx="8" fill="#c5d8b9"/><rect x="${TR+10}" y="${BOT-380}" width="${1000-TR-22}" height="380" rx="8" fill="${o.dest&&o.dest.has(0)?'#7fb5a8':'#c5d8b9'}"/>`;
-  const tx=TR+10+(1000-TR-22)/2;for(let i=0;i<op[0];i++)h+=`<rect x="${tx-28}" y="${TOP+6+i*24}" width="56" height="20" rx="4" fill="#7c2f3c"/>`;for(let i=0;i<me[0];i++)h+=`<rect x="${tx-28}" y="${BOT-26-i*24}" width="56" height="20" rx="4" fill="#fbfaf3" stroke="#8b9e82" stroke-width="2"/>`;
+  for(let p=1;p<=24;p++){const x=colX(p),t=p>12;h+=`<path class="pt ${t?'up':'dn'}" style="--i:${t?p-13:12-p}" d="${NY.point(x,t?TOP:BOT,t?320:-320,CW/2-3)}" fill="${hl.has(p)?K.hit:t?(p%2?K.up:K.up2):p%2?K.dn:K.dn2}"/><text x="${x}" y="${t?28:891}" text-anchor="middle" font-size="25" fill="${K.num}">${p}</text>`;}
+  h+=`<rect x="${TR+10}" y="${TOP}" width="${1000-TR-22}" height="380" rx="8" fill="${K.field}"/><rect x="${TR+10}" y="${BOT-380}" width="${1000-TR-22}" height="380" rx="8" fill="${o.dest&&o.dest.has(0)?K.hit:K.field}"/>`;
+  const tx=TR+10+(1000-TR-22)/2;for(let i=0;i<op[0];i++)h+=`<rect x="${tx-28}" y="${TOP+6+i*24}" width="56" height="20" rx="4" fill="${K.op}"/>`;for(let i=0;i<me[0];i++)h+=`<rect x="${tx-28}" y="${BOT-26-i*24}" width="56" height="20" rx="4" fill="${K.mine}" stroke="${K.mineS}" stroke-width="2"/>`;
   for(let k=0;k<2;k++){const a=k?op:me;for(let q=1;q<=24;q++){const n=a[q];if(!n)continue;const p=k?E.OP(q):q,x=colX(p);
-    for(let i=0;i<n;i++)h+=ck(x,cy(p,i,n),!k,!k&&i===n-1&&o.sel===q?'style="stroke:#17766f;stroke-width:10"':!k&&i===n-1&&o.can&&o.can.has(q)?'style="stroke:#17766f;stroke-width:4"':'');
-    if(n>5)h+=`<text x="${x}" y="${cy(p,n-1,n)+10}" text-anchor="middle" font-size="30" font-weight="700" fill="${k?'#fff':'#2a1712'}">${n}</text>`;}}
-  if(o.dest)for(const p of o.dest.keys())if(p>0){const n=me[p],y=p>12?Math.min(cy(p,n,n+1),TOP+350):Math.max(cy(p,n,n+1),BOT-350);h+=`<circle cx="${colX(p)}" cy="${y}" r="15" fill="#17766f"/>`;}
+    for(let i=0;i<n;i++)h+=ck(x,cy(p,i,n),!k,!k&&i===n-1&&o.sel===q?`style="stroke:${K.act};stroke-width:10"`:!k&&i===n-1&&o.can&&o.can.has(q)?`style="stroke:${K.act};stroke-width:4"`:'');
+    if(n>5)h+=`<text x="${x}" y="${cy(p,n-1,n)+10}" text-anchor="middle" font-size="30" font-weight="700" fill="${k?K.onOp:K.onMine}">${n}</text>`;}}
+  if(o.dest)for(const p of o.dest.keys())if(p>0){const n=me[p],y=p>12?Math.min(cy(p,n,n+1),TOP+350):Math.max(cy(p,n,n+1),BOT-350);h+=`<circle cx="${colX(p)}" cy="${y}" r="15" fill="${K.act}"/>`;}
   if(o.arrows){const cnt={};for(const m of o.arrows){const f=m.p,t=m.p-m.d,mine=m.mine!==false,F=mine?f:E.OP(f),x1=colX(F),k=f+'-'+t;cnt[k]=(cnt[k]||0)+1;const y1=F>12?TOP+120:BOT-120;let x2,y2;
       if(t>0){const T=mine?t:E.OP(t);x2=colX(T);y2=T>12?TOP+170:BOT-170;}else{x2=tx;y2=mine?BOT-190:TOP+190;}
-      const c=o.color||'#17766f',dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-      if(cnt[k]===1)h+=`<path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="#eef5e8" stroke-width="13" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M${x2} ${y2}L${x2-ux*42-uy*25} ${y2-uy*42+ux*25}L${x2-ux*42+uy*25} ${y2-uy*42-ux*25}Z" fill="${c}" stroke="#eef5e8" stroke-width="4"/>`;
-      else h+=`<circle cx="${x1}" cy="${y1}" r="23" fill="${c}" stroke="#eef5e8" stroke-width="4"/><text x="${x1}" y="${y1+10}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">×${cnt[k]}</text>`;}}
+      const c=o.color||K.act,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      if(cnt[k]===1)h+=`<path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="${K.halo}" stroke-width="13" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2-ux*30} ${y2-uy*30}" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M${x2} ${y2}L${x2-ux*42-uy*25} ${y2-uy*42+ux*25}L${x2-ux*42+uy*25} ${y2-uy*42-ux*25}Z" fill="${c}" stroke="${K.halo}" stroke-width="4"/>`;
+      else h+=`<circle cx="${x1}" cy="${y1}" r="23" fill="${c}" stroke="${K.halo}" stroke-width="4"/><text x="${x1}" y="${y1+10}" text-anchor="middle" font-size="28" font-weight="700" fill="${K.onAct}">×${cnt[k]}</text>`;}}
   if(o.dice)h+=diceSvg(o.dice,o.left,o.mineDice);
   return h;}
 function diceSvg(d,left,mine){const dbl=d[0]===d[1],list=dbl?[d[0],d[0],d[0],d[0]]:d,l=(left||list).slice();let h='';const sz=64,gap=12,w=list.length*sz+(list.length-1)*gap;
   const cx=mine?X0+9*CW+BAR:X0+3*CW;let x=cx-w/2;const P={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[0,2],[2,0],[2,2]],5:[[0,0],[0,2],[1,1],[2,0],[2,2]],6:[[0,0],[0,1],[0,2],[2,0],[2,1],[2,2]]};
-  for(const v of list){const i=l.indexOf(v),on=i>=0;if(on)l.splice(i,1);h+=`<g opacity="${on?1:.35}"><rect x="${x}" y="${450-sz/2}" width="${sz}" height="${sz}" rx="12" fill="${mine?'#fbfaf3':'#7c2f3c'}" stroke="#8b9e82" stroke-width="2"/>`;for(const [a,b] of P[v])h+=`<circle cx="${x+15+a*17}" cy="${450-sz/2+15+b*17}" r="6.5" fill="${mine?'#2a1712':'#fbfaf3'}"/>`;h+='</g>';x+=sz+gap;}return h;}
+  for(const v of list){const i=l.indexOf(v),on=i>=0;if(on)l.splice(i,1);h+=`<g opacity="${on?1:.35}"><rect x="${x}" y="${450-sz/2}" width="${sz}" height="${sz}" rx="12" fill="${mine?K.mine:K.op}" stroke="${K.mineS}" stroke-width="2"/>`;for(const [a,b] of P[v])h+=`<circle cx="${x+15+a*17}" cy="${450-sz/2+15+b*17}" r="6.5" fill="${mine?K.onMine:K.onOp}"/>`;h+='</g>';x+=sz+gap;}return h;}
 /* ---------- screens ---------- */
 function top(t,on){back=on;return `<div class="top"><button data-a="back" aria-label="Назад">←</button><div class="t">${t}</div></div>`;}
 const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f;};
@@ -60,7 +61,7 @@ function askAn(){if($('#anq'))return;const d=document.createElement('div');d.id=
 function anBtn(){const t=$('.game .top');if(!t)return;const b=document.createElement('button');b.id='anb';b.textContent='Аналіз';b.onclick=askAn;t.appendChild(b);}
 function home(){run++;S=null;back=null;const g=load('game',null),q=g||dayPuzzle(),P=planNow(),rd=load('read',[]).length,first=!opened;opened=true;
   const pv=(Math.min(plan.rep,P.need)+Math.min(plan.pz,5)+Math.min(plan.g,1))/(P.need+6);
-  app.innerHTML=`<div class="scroll home"><div class="menu"><h1>Довгі нарди</h1>
+  app.innerHTML=`<div class="scroll home">${NY.header()}<div class="menu"><h1>Довгі нарди</h1>${NY.count()}
   <button class="hero ${first?'intro':''}" id="${g?'res':'day'}"><svg viewBox="0 0 1000 900" aria-hidden="true">${boardSvg(q.me,q.op,{dice:q.dice,mineDice:true})}</svg><span>${g?`Твій хід, випало ${q.dice.join('-')}`:done.has(q.id)?'Задача дня вже розв’язана':`Задача дня: випало ${q.dice.join('-')}`}<em>${g?'Продовжити партію':done.has(q.id)?'Ще раз':'Знайти хід'}</em></span></button>
   <button class="p" id="new"><b>Нова партія</b><span>Суперник: ${LV[cfg.level].n}</span></button></div><div class="menu">
   ${online.has?`<button id="onl"><b>Грати онлайн</b><span>${online.homeText().replace(/[<>&]/g,'')}</span></button>`:''}
@@ -71,9 +72,10 @@ function home(){run++;S=null;back=null;const g=load('game',null),q=g||dayPuzzle(
   <button class="w" id="st"><b>Мій прогрес</b><span>${stat.moves?`Точних ходів: ${acc(stat.g)}%`:'З’явиться після першої партії'}</span>${wg(acc(stat.g)/100,0)}</button>
   <h2>Аналіз ходів у грі з ботом</h2><div class="seg">${AN.map((x,i)=>`<button data-an="${i}" aria-pressed="${i===an()}">${x[0]}</button>`).join('')}</div><p class="dim sm" style="margin-top:10px">${AN[an()][1]}</p>
   <h2>Рівень суперника</h2><div class="seg">${LV.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===cfg.level}">${l.n}</button>`).join('')}</div>
-  <p class="dim sm" style="margin-top:10px">${LV[cfg.level].max?'Бот прораховує всі кидки: твою відповідь і свій наступний хід, а знімання шашок грає за точною таблицею. Кубики чесні, тож виграти можна, але дуже важко. Над ходом може думати кілька секунд.':'Аналіз однаковий на всіх рівнях, рівень змінює лише гру суперника.'}</p></div></div>`;
+  <p class="dim sm" style="margin-top:10px">${LV[cfg.level].max?'Бот прораховує всі кидки: твою відповідь і свій наступний хід, а знімання шашок грає за точною таблицею. Кубики чесні, тож виграти можна, але дуже важко. Над ходом може думати кілька секунд.':'Аналіз однаковий на всіх рівнях, рівень змінює лише гру суперника.'}</p>
+  <h2>Оформлення</h2><div class="seg"><button data-ny="1" aria-pressed="${NY.on()}">Новорічне</button><button data-ny="0" aria-pressed="${!NY.on()}">Звичайне</button></div></div></div>`;NY.home();
   on('#day',()=>{const z=dayPuzzle();z.kind='mix';position(z,'Задача дня','puzzle',home);});
-  app.querySelectorAll('[data-l],[data-an]').forEach(b=>b.onclick=()=>{if(b.dataset.an)setAn(+b.dataset.an);else cfg.level=+b.dataset.l;save('cfg',cfg);const y=$('.scroll').scrollTop;home();$('.scroll').scrollTop=y;});
+  app.querySelectorAll('[data-l],[data-an],[data-ny]').forEach(b=>b.onclick=()=>{if(b.dataset.ny){NY.choose(b.dataset.ny==='1');K=NY.apply();}else if(b.dataset.an)setAn(+b.dataset.an);else cfg.level=+b.dataset.l;save('cfg',cfg);const y=$('.scroll').scrollTop;home();$('.scroll').scrollTop=y;});
   on('#res',()=>resume(g));on('#new',()=>{if(g&&!$('#new').dataset.ok){$('#new').dataset.ok=1;$('#new').querySelector('span').textContent='Поточна партія з тренером зникне. Натисни ще раз, щоб почати';return;}newGame();});
   on('#onl',()=>online.lobby());on('#dy',dayPlan);on('#pz',training);on('#er',()=>errs.length?review():errEmpty());on('#le',library);on('#st',progress);}
 function errEmpty(){app.innerHTML=top('Мої помилки',home)+'<div class="scroll"><p>Тут з’являться позиції з партій, у яких був значно кращий хід. Їх можна буде переграти, доки не знайдеш правильний хід.</p><button class="p" id="go">Почати партію</button></div>';on('#go',newGame);}
@@ -85,7 +87,7 @@ const weak=th=>Object.keys(th).sort((a,b)=>th[b]-th[a]);
 const LEVELS=[[.012,'Майстер'],[.025,'Сильний гравець'],[.065,'Аматор'],[.12,'Новачок'],[9,'Початківець']],f3=x=>x.toFixed(3).replace('.',',');
 function level(){let n=0,l=0;for(let i=stat.hist.length-1;i>=0&&n<150;i--){n+=stat.hist[i].n;l+=stat.hist[i].l;}return n<30?null:{v:l/n,name:LEVELS.find(x=>l/n<x[0])[1]};}
 function progress(){const w=weak(stat.th),L=level(),H=stat.hist.slice(-30).map(h=>h.l/Math.max(1,h.n)),mx=Math.max(.12,...H),y=v=>(15+130*v/mx).toFixed(1);
-  const g=H.length>1?`<h2>Втрата за хід по партіях</h2><p class="dim sm">Що вища лінія, то точніша гра.</p><svg viewBox="0 0 600 170" style="width:100%;display:block" role="img" aria-label="Графік середньої втрати за хід">${[[.005,'Майстер'],[.038,'Аматор'],[.1,'Новачок']].map(([v,t])=>`<path d="M10 ${y(v)}H590" stroke="#8fa886" stroke-width="2" stroke-dasharray="6 6"/><text x="590" y="${+y(v)+18}" text-anchor="end" font-size="16" fill="#4f5644">${t}</text>`).join('')}<path d="${H.map((v,i)=>`${i?'L':'M'}${(10+470*i/(H.length-1)).toFixed(1)} ${y(v)}`).join('')}" fill="none" stroke="#a01c34" stroke-width="3.5" stroke-linejoin="round"/></svg>`:'';
+  const g=H.length>1?`<h2>Втрата за хід по партіях</h2><p class="dim sm">Що вища лінія, то точніша гра.</p><svg viewBox="0 0 600 170" style="width:100%;display:block" role="img" aria-label="Графік середньої втрати за хід">${[[.005,'Майстер'],[.038,'Аматор'],[.1,'Новачок']].map(([v,t])=>`<path d="M10 ${y(v)}H590" stroke="${K.grid}" stroke-width="2" stroke-dasharray="6 6"/><text x="590" y="${+y(v)+18}" text-anchor="end" font-size="16" fill="${K.txt}">${t}</text>`).join('')}<path d="${H.map((v,i)=>`${i?'L':'M'}${(10+470*i/(H.length-1)).toFixed(1)} ${y(v)}`).join('')}" fill="none" stroke="${K.line}" stroke-width="3.5" stroke-linejoin="round"/></svg>`:'';
   app.innerHTML=top('Мій прогрес',home)+`<div class="scroll">${L?`<h1>${L.name}</h1><p>Середня втрата за хід: <b>${f3(L.v)}</b>. Для порівняння: бот «Новачок» втрачає 0,100, «Аматор» 0,038, «Майстер» 0,005.</p>`:'<p>Рівень з’явиться, коли ти закінчиш партію, а розібраних ходів набереться хоча б 30.</p>'}${g}
   ${w.length?`<h2>Над чим працювати</h2>${w.slice(0,3).map(k=>`<button class="row" data-th="${k}"><span><b>${C.THEMES[k]}</b><br><span class="dim sm">Помилок: ${stat.th[k]}</span></span><span>Тренувати</span></button>`).join('')}`:''}
   <h2>Цифри</h2><table><tr><td>Партій зіграно</td><td>${stat.games}</td></tr><tr><td>Перемог</td><td>${stat.wins}${stat.mars?` (марсів: ${stat.mars})`:''}</td></tr><tr><td>Точних ходів</td><td>${acc(stat.g)}%</td></tr>${Object.keys(GN).map(k=>`<tr><td>${GN[k]}</td><td>${stat.g[k]||0}</td></tr>`).join('')}<tr><td>Задач розв’язано</td><td>${stat.pzok} з ${stat.pz}</td></tr></table></div>`;
@@ -235,13 +237,13 @@ function over(won){const s=S,net=s.mode==='net';run++;if(!net)save('game',null);
   const line=c.map((v,i)=>`${i?'L':'M'}${(10+580*i/Math.max(1,c.length-1)).toFixed(1)} ${(150-140*v).toFixed(1)}`).join('');
   const deep=net||s.log.length>0;app.innerHTML=top(deep?'Розбір партії':'Партію закінчено',home)+`<div class="scroll"><h1>${won?'Перемога':'Поразка'}${mars?' марсом':''}</h1>${net?online.afterHtml():''}${left?`<p>${s.log.length?`Без розбору лишилося ходів: ${left}.`:'Аналіз був вимкнений.'}</p><button id="rz" style="width:100%;margin-bottom:8px">Розібрати партію</button>`:!deep?'<p>У цій партії не було ходів для розбору.</p>':''}${deep?`
   <p>Точних ходів: ${acc(g)}% з ${s.log.length}, де був вибір.${s.log.length?` Середня втрата за хід: ${f3(s.log.reduce((t,l)=>t+l.loss,0)/s.log.length)}.`:''}</p>
-  <h2>Твій шанс виграти впродовж партії</h2><svg viewBox="0 0 600 160" style="width:100%;display:block" role="img" aria-label="Графік шансу виграти"><path d="M10 80H590" stroke="#8fa886" stroke-width="2" stroke-dasharray="6 6"/><path d="M10 10H590M10 150H590" stroke="#8fa886" stroke-width="1"/><path d="${line}" fill="none" stroke="#a01c34" stroke-width="3.5" stroke-linejoin="round"/><text x="12" y="28" font-size="17" fill="#4f5644">100%</text><text x="12" y="98" font-size="17" fill="#4f5644">50%</text></svg>
+  <h2>Твій шанс виграти впродовж партії</h2><svg viewBox="0 0 600 160" style="width:100%;display:block" role="img" aria-label="Графік шансу виграти"><path d="M10 80H590" stroke="${K.grid}" stroke-width="2" stroke-dasharray="6 6"/><path d="M10 10H590M10 150H590" stroke="${K.grid}" stroke-width="1"/><path d="${line}" fill="none" stroke="${K.line}" stroke-width="3.5" stroke-linejoin="round"/><text x="12" y="28" font-size="17" fill="${K.txt}">100%</text><text x="12" y="98" font-size="17" fill="${K.txt}">50%</text></svg>
   <h2>Якість ходів</h2><table>${Object.keys(GN).map(k=>`<tr><td>${GN[k]}</td><td>${g[k]||0}</td></tr>`).join('')}</table>
   ${w.length?`<h2>Головний урок партії</h2><p><b>${C.THEMES[w[0]]}.</b> ${C.ADVICE[w[0]]}</p>`:''}
   ${worst.length?`<h2>Ходи, які варто переграти</h2>${worst.map((l,i)=>`<button class="row" data-w="${i}"><span>${l.dice.join('-')}: ${l.mv}</span><span class="${l.loss>=.1?'bad':'warn'}">${C.grade(l.loss).name}</span></button>`).join('')}`:''}`:''}
   <button class="p" id="go" style="width:100%;margin-top:14px">${net?'До онлайн-гри':'Нова партія'}</button></div>`;
     app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{position(worst[+b.dataset.w],'Момент із партії','again',page);});on('#go',net?online.lobby:newGame);if(net)online.afterBind();on('#rz',async()=>{const id=++run,b=$('#rz'),n=s.raw.length;b.disabled=true;if(!await judgeRaw(s,id,k=>{b.textContent=`Розбираю: ${n-k+1} з ${n}`;}))return;if(had)stat.hist.pop();hist();save('stat',stat);page();});}
-  page();}
+  page();if(won&&NY.on())NY.fireworks(6);}
 /* ---------- puzzles & mistakes ---------- */
 function position(q,title,mode,ret){run++;S={mode,me:q.me.slice(),op:q.op.slice(),dice:q.dice.slice(),intro:'<p><b>Знайди найсильніший хід.</b></p>',win:null,first:true,ret,q};shell(title);back=ret||home;beginMine();}
 function puzzleDone(loss,best,show,again){const s=S,ok=loss<.02,add=t=>$('#co').insertAdjacentHTML('beforeend',t);
@@ -264,5 +266,5 @@ async function puzzle(kind){if(kind){const q=pick(kind);q.kind=kind;q.ask=kind==
 window.onBack=()=>{const q=$('#anq');if(q){q.remove();return true;}if(online.closeChat())return true;if(back){back();return true;}return false;};
 const online=window.__online({S:()=>S,setS:v=>{S=v;},run:()=>run,bump:()=>++run,load,save,die,wait,app,top,home:()=>home(),shell,draw,say,acts,animate,beginMine,judge,over});
 window.__t={get S(){return S;},errs:()=>errs};
-home();
+window.__ny=NY;home();
 })();

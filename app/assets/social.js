@@ -3,7 +3,7 @@
    shown twice and a friend who was away still gets the messages. X = {A,pub,beep,game}. */
 window.__social=function(X){'use strict';
 const A=X.A,$=s=>document.querySelector(s),REACT=['👏','😂','😮','🔥'],THROW={'🍅':'#c8402f','🌹':'#a01c34','☕':'#7a4a24','🎉':'#17766f'},SAY=['Гарний хід!','Пощастило!','Думаю…','Хвилинку','Ще відіграюся!','Гарна гра!'];
-const QUICK={r:REACT,o:Object.keys(THROW)},NAME={'👏':'Оплески','😂':'Сміх','😮':'Подив','🔥':'Вогонь','🍅':'Кинути помідор','🌹':'Кинути троянду','☕':'Пригостити кавою','🎉':'Кинути хлопавку'};
+const QUICK={r:REACT,o:Object.keys(THROW)},NAME={'🎄':'Ялинка','🥂':'Келихи','❄️':'Кинути сніжинку','🍊':'Кинути мандаринку','🎁':'Кинути подарунок','👏':'Оплески','😂':'Сміх','😮':'Подив','🔥':'Вогонь','🍅':'Кинути помідор','🌹':'Кинути троянду','☕':'Пригостити кавою','🎉':'Кинути хлопавку'};
 /* ---- emoji picker: the whole Unicode set, searched by Ukrainian names ---- */
 const GR=[['😀','Смайлики'],['👋','Люди й жести'],['🐻','Тварини й природа'],['🍓','Їжа та напої'],['🚗','Подорожі й місця'],['⚽','Заняття'],['💡','Предмети'],['❤️','Символи'],['🏁','Прапори']];
 let ALL=null,KNOWN=null,tone=A.load('tone',0),last=A.load('emr',[]);const bare=x=>x.replace(/\uFE0F|\uD83C[\uDFFB-\uDFFF]/g,'');
@@ -31,7 +31,7 @@ function picker(box,onPick){let g=last.length?-1:0,q='';box.innerHTML=`<div clas
 function choose(){closePick();const k=throwing?'o':'r',e=document.createElement('div');e.id='emp';e.className='sheet';e.setAttribute('role','dialog');e.setAttribute('aria-label',throwing?'Що кинути?':'Обери реакцію');e.innerHTML=`<div class="sh"><b>${throwing?'Що кинути?':'Обери реакцію'}</b><button aria-label="Закрити">✕</button></div><div class="pk"></div>`;document.body.appendChild(e);
   e.querySelector('.sh button').onclick=closePick;e.onkeydown=v=>{if(v.key==='Escape')closePick();};picker(e.querySelector('.pk'),x=>{const S=A.load('qk',{});S[k]=x;A.save('qk',S);closePick();drawBar();fire(k,x);});place();}
 function closePick(){const e=$('#emp');if(!e)return false;e.remove();return true;}
-const quick=k=>{const x=A.load('qk',{})[k],Q=QUICK[k];return x&&!Q.includes(x)?Q.slice(0,3).concat(x):Q;};
+const quick=k=>{const x=A.load('qk',{})[k],Q=document.body.classList.contains('ny')?(k==='r'?['👏','😂','🎄','🥂']:['❄️','🍊','🎁','🎉']):QUICK[k];return x&&!Q.includes(x)?Q.slice(0,3).concat(x):Q;};
 function fire(k,x){if(push(k,x))k==='o'?toss(x,true):rise(x,true);}
 let D=A.load('chat',null),quiet=A.load('quiet',false),unread=0,sent=[],nudged=0,throwing=false,toastT=0;
 const keep=()=>A.save('chat',D),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,friend=()=>{const G=X.game();return G?G.d.nm[1-G.r]:'Друг';};
@@ -70,7 +70,7 @@ function badge(){for(const e of document.querySelectorAll('#bdg')){e.hidden=!unr
 /* ---- chat sheet ---- */
 const open=()=>!!$('#sht');
 function show(){if(open()||!ensure())return;unread=0;badge();const e=document.createElement('div');e.id='sht';e.className='sheet';closePick();e.setAttribute('role','dialog');e.setAttribute('aria-label','Чат');
-  e.innerHTML=`<div class="sh"><b></b><button id="qt" aria-pressed="${quiet}">${quiet?'Реакції вимкнено':'Вимкнути реакції'}</button><button id="shx" aria-label="Закрити чат">✕</button></div><div id="msgs" aria-live="polite"></div><div class="ph">${SAY.map(t=>`<button>${t}</button>`).join('')}</div><div class="pk" id="cpk" hidden></div><form><button type="button" id="smi" aria-label="Смайлики" aria-expanded="false">😀</button><input id="mt" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Повідомлення" aria-label="Повідомлення"><button class="p">Надіслати</button></form>`;
+  e.innerHTML=`<div class="sh"><b></b><button id="qt" aria-pressed="${quiet}">${quiet?'Реакції вимкнено':'Вимкнути реакції'}</button><button id="shx" aria-label="Закрити чат">✕</button></div><div id="msgs" aria-live="polite"></div><div class="ph">${(document.body.classList.contains('ny')?['З Новим роком!'].concat(SAY):SAY).map(t=>`<button>${t}</button>`).join('')}</div><div class="pk" id="cpk" hidden></div><form><button type="button" id="smi" aria-label="Смайлики" aria-expanded="false">😀</button><input id="mt" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Повідомлення" aria-label="Повідомлення"><button class="p">Надіслати</button></form>`;
   document.body.appendChild(e);e.querySelector('.sh b').textContent=friend();$('#shx').onclick=close;$('#qt').onclick=()=>{quiet=!quiet;A.save('quiet',quiet);const q=$('#qt');q.textContent=quiet?'Реакції вимкнено':'Вимкнути реакції';q.setAttribute('aria-pressed',quiet);};
   e.querySelectorAll('.ph button').forEach(b=>b.onclick=()=>push('t',b.textContent));
   $('#smi').onclick=()=>{const p=$('#cpk'),o=p.hidden;p.hidden=!o;e.classList.toggle('pick',o);$('#smi').setAttribute('aria-expanded',o);if(o){$('#mt').blur();if(!p.firstChild)picker(p,x=>{const i=$('#mt'),a=i.selectionStart==null?i.value.length:i.selectionStart,b=i.selectionEnd==null?a:i.selectionEnd;if(i.value.length-(b-a)+x.length>200)return;i.value=i.value.slice(0,a)+x+i.value.slice(b);i.setSelectionRange(a+x.length,a+x.length);});}const m=$('#msgs');m.scrollTop=m.scrollHeight;};

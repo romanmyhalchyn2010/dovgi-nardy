@@ -111,5 +111,5 @@ else{claude.use('room').then(r=>{if(!r){state='off';refresh();return;}room=r;sta
     r.onPeers(handle,die);r.onConnection(c=>{state=c?'on':'wait';refresh();},die);refresh();},()=>{state='off';refresh();});
   claude.use('mcp').then(m=>{mcp=m;const e=$('#ml');if(m&&e)e.hidden=false;},()=>{});}
 function refresh(){sig='';lobbyList();netWho();const h=$('#onl span');if(h)h.textContent=homeText();}
-return{has:has||!!relay,lobby,commit,homeText,afterHtml,afterBind,closeChat:soc.close};
+return{has:has||!!relay,lobby,commit,homeText,afterHtml,afterBind,closeChat:soc.close,toast:soc.toast};
 };
